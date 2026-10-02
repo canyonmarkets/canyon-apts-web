@@ -70,8 +70,9 @@ export function prospectConfirmationHTML(lead: LeadData, slotLabel: string): str
 <p style="margin:0 0 20px;color:#374151;font-size:15px;line-height:1.6;">
   On the call we'll go over your situation, match you with available units, and answer any questions. Most people are able to move in within a day or two of their call.
 </p>
-<p style="margin:0 0 8px;color:#6b7280;font-size:13px;">Need to reschedule? Reply to this email or call us:</p>
-<p style="margin:0;"><a href="tel:+16232307020" style="color:${BRAND_COLOR};font-weight:600;font-size:16px;text-decoration:none;">(623) 230-7020</a></p>
+<p style="margin:0;color:#6b7280;font-size:13px;line-height:1.6;">
+  Need to reschedule? Just reply to this email and we'll find another time that works.
+</p>
 `;
   return baseWrapper(body);
 }

@@ -40,6 +40,7 @@ export default function InventoryEditorPage({ params }: { params: Promise<{ id: 
   const [photos, setPhotos] = useState<UnitPhoto[]>([]);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
@@ -78,15 +79,56 @@ export default function InventoryEditorPage({ params }: { params: Promise<{ id: 
     router.push('/staff/inventory');
   };
 
+  // Shrink before upload. Phone photos are 4-8MB each; sending them raw makes
+  // uploads crawl on cellular and bloats storage. Matches what
+  // scripts/import-unit-photos.mjs does for the bulk backfill.
+  const shrink = (file: File): Promise<Blob> =>
+    new Promise(resolve => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const max = 2000;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { resolve(file); return; }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(b => resolve(b ?? file), 'image/jpeg', 0.82);
+      };
+      // Anything the browser can't decode (HEIC on some devices) uploads as-is.
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+
   const uploadPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || isNew) return;
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length || isNew) return;
+
+    // Upload in filename order so "01, 02, 03" lands in that order.
+    files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
     setUploading(true);
-    const form = new FormData();
-    form.append('file', file);
-    const res = await fetch(`/api/staff/inventory/${id}/photos`, { method: 'POST', body: form });
-    if (res.ok) { const d = await res.json(); setPhotos(prev => [...prev, d.photo]); }
+    setProgress({ done: 0, total: files.length });
+    let failed = 0;
+
+    for (const [i, file] of files.entries()) {
+      try {
+        const blob = await shrink(file);
+        const form = new FormData();
+        form.append('file', new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }));
+        const res = await fetch(`/api/staff/inventory/${id}/photos`, { method: 'POST', body: form });
+        if (res.ok) { const d = await res.json(); setPhotos(prev => [...prev, d.photo]); }
+        else failed++;
+      } catch { failed++; }
+      setProgress({ done: i + 1, total: files.length });
+    }
+
     setUploading(false);
+    setProgress({ done: 0, total: 0 });
+    if (failed) alert(`${failed} of ${files.length} photo${files.length > 1 ? 's' : ''} failed to upload. Try those again.`);
     e.target.value = '';
   };
 
@@ -238,8 +280,12 @@ export default function InventoryEditorPage({ params }: { params: Promise<{ id: 
             ))}
             <label className={`aspect-square rounded-xl border-2 border-dashed border-iron-200 flex flex-col items-center justify-center cursor-pointer hover:border-brand-400 transition-colors ${uploading ? 'opacity-50' : ''}`}>
               <Upload size={20} className="text-iron-800 mb-1" />
-              <span className="text-iron-800 text-[11px]">{uploading ? 'Uploading…' : 'Add photo'}</span>
-              <input type="file" accept="image/*" className="hidden" onChange={uploadPhoto} disabled={uploading} />
+              <span className="text-iron-800 text-[11px] text-center px-1">
+                {uploading
+                  ? (progress.total > 1 ? `${progress.done}/${progress.total}…` : 'Uploading…')
+                  : 'Add photos'}
+              </span>
+              <input type="file" accept="image/*" multiple className="hidden" onChange={uploadPhoto} disabled={uploading} />
             </label>
           </div>
         </div>

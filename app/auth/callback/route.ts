@@ -14,12 +14,26 @@ export async function GET(req: NextRequest) {
 
   const supabase = await supabaseServer();
 
+  // Log the real reason a sign-in failed. Without this every failure mode
+  // (consumed link, missing PKCE verifier, genuine expiry, wrong origin)
+  // renders the same misleading "expired or already used" message.
+  const cookieNames = req.cookies.getAll().map(c => c.name);
+  const hasVerifier = cookieNames.some(n => n.includes('auth-token-code-verifier'));
+  console.log('[auth/callback]', {
+    hasCode: !!code, hasTokenHash: !!tokenHash, type,
+    hasPkceVerifier: hasVerifier, cookies: cookieNames,
+  });
+
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(`${origin}${next}`);
+    console.error('[auth/callback] exchangeCodeForSession FAILED:', error.status, error.code, error.message);
   } else if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (!error) return NextResponse.redirect(`${origin}${next}`);
+    console.error('[auth/callback] verifyOtp FAILED:', error.status, error.code, error.message);
+  } else {
+    console.error('[auth/callback] NO code and NO token_hash in URL — params:', [...searchParams.keys()]);
   }
 
   return NextResponse.redirect(`${origin}/staff/login?error=link`);

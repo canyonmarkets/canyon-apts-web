@@ -1,0 +1,37 @@
+{
+  "id": "canyon-apts-staff",
+  "name": "Canyon Apartments — Staff",
+  "short_name": "Canyon Staff",
+  "description": "Bookings, tenants, rent and documents for Canyon Apartments staff.",
+  "start_url": "/staff",
+  "scope": "/staff",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1917",
+  "theme_color": "#1c1917",
+  "icons": [
+    {
+      "src": "/icons/staff-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/staff-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/staff-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Today", "url": "/staff" },
+    { "name": "Bookings", "url": "/staff/bookings" },
+    { "name": "Tenants", "url": "/staff/tenants" }
+  ]
+}

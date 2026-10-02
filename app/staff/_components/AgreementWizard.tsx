@@ -49,7 +49,10 @@ export function AgreementWizard({
   const [weekly, setWeekly] = useState(String(weeklyRate || ''));
   const [deposit, setDeposit] = useState('500');
   const [cleaning, setCleaning] = useState('150');
-  const [petFee, setPetFee] = useState(pets && pets.toLowerCase() !== 'none' ? '200' : '0');
+  // Always starts at $0 — staff type the fee in when there genuinely is an animal.
+  // (This used to auto-fill $200 unless the lead's pet answer was exactly "none",
+  // but the booking form sends "No pets", so it fired on every website booking.)
+  const [petFee, setPetFee] = useState('0');
   const [appFee, setAppFee] = useState(appFeeOnLedger ? String(alreadyPaid!.appFee) : '25');
   const [holdPaid, setHoldPaid] = useState(holdOnLedger ? String(alreadyPaid!.hold) : '200');
   const [prorateDays, setProrateDays] = useState(daysThroughSunday(today));
@@ -84,7 +87,11 @@ export function AgreementWizard({
       weeklyPayment: Number(weekly) || 0,
       checkIn: fmtShort(checkIn),
       firstMonday: fmtShort(nextMondayAfter(checkIn)),
-      petDeclared: pets && pets.toLowerCase() !== 'none' ? pets : undefined,
+      // Treat every "no animal" phrasing the booking form can produce as no pet,
+      // so the agreement never reads "the one they have declared (No pets)".
+      petDeclared: pets && !['none', 'no', 'no pets', 'n/a', ''].includes(pets.trim().toLowerCase())
+        ? pets
+        : undefined,
     }));
   };
 

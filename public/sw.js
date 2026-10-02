@@ -5,8 +5,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'Canyon Apts', {
       body: data.body || '',
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/icons/staff-192.png',
+      badge: '/icons/staff-192.png',
       data: { url: data.url || '/staff' },
       requireInteraction: true,
     })
@@ -28,3 +28,8 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
+// Chrome only treats a site as installable if its service worker has a fetch
+// handler. This is a deliberate network-only passthrough — no caching, so the
+// staff app never serves stale bookings, rent or tenant data from disk.
+self.addEventListener('fetch', () => {});

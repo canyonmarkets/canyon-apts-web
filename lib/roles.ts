@@ -10,7 +10,8 @@
 // hired caller can be handed the properties@ login without any risk of crossover.
 export const MANAGER_EMAILS = [
   'management@canyon-advisors.com',
-  'jeff.martin.az@gmail.com',
+  'jeff@canyon-advisors.com',
+  'jeff.martin.az@gmail.com',   // break-glass: Jeff's personal address, kept as a way back in
   // ⚠ REMOVE the line below the day a third-party caller is hired — that flips the
   // firewall on: the properties@ login then sees the booking side only.
   'properties@canyon-advisors.com',

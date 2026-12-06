@@ -28,11 +28,11 @@ export async function POST(req: NextRequest) {
 
   if (!unit) return NextResponse.json({ error: 'Unit not found' }, { status: 404 });
 
-  // Find waitlist entries matching city + bedrooms that haven't been notified yet
-  const { data: entries } = await sb
+  // Everyone still waiting who hasn't been told about an opening yet.
+  // City and bedrooms live on the waitlist row (the lead's own fields are a fallback).
+  const { data: waiting } = await sb
     .from('waitlist')
-    .select('*, leads(name, email)')
-    .eq('reason', 'city_unavailable')
+    .select('*, leads(name, email, desired_city, bedrooms)')
     .is('notified_at', null);
 
   const cityLabel = CITIES.find(c => c.slug === unit.city)?.name ?? unit.city;
@@ -40,19 +40,16 @@ export async function POST(req: NextRequest) {
     .sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order)
     .map((p: { storage_path: string }) => photoUrl(p.storage_path));
 
-  // Also get beds-unavailable matches
-  const { data: bedEntries } = await sb
-    .from('waitlist')
-    .select('*, leads(name, email)')
-    .eq('reason', 'beds_unavailable')
-    .is('notified_at', null);
-
-  const allEntries = [
-    ...(entries ?? []).filter((e: { leads: { desired_city?: string } }) => e.leads?.desired_city === unit.city),
-    ...(bedEntries ?? []).filter((e: { leads: { bedrooms?: number; desired_city?: string } }) =>
-      e.leads?.bedrooms === unit.bedrooms && e.leads?.desired_city === unit.city
-    ),
-  ];
+  type Entry = { id: string; lead_id: string; reason: string | null; desired_city: string | null; bedrooms: number | null;
+    leads: { name: string; email: string; desired_city?: string | null; bedrooms?: number | null } | null };
+  const allEntries = ((waiting ?? []) as Entry[]).filter(e => {
+    const city = e.desired_city ?? e.leads?.desired_city ?? null;
+    const beds = e.bedrooms ?? e.leads?.bedrooms ?? null;
+    if (city !== unit.city) return false;
+    // Waiting on the city alone: any opening there counts. Otherwise the bedrooms must match too.
+    if (e.reason === 'city_unavailable') return true;
+    return beds == null || Number(beds) === Number(unit.bedrooms);
+  });
 
   // Deduplicate by lead_id
   const seen = new Set<string>();

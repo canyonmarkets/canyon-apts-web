@@ -3,11 +3,13 @@
 import { useEffect, useState, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { Home, Calendar, Building2, Users, Settings, BarChart2, BookOpen, Search, X, Monitor, Smartphone, Phone, Contact, Banknote, FolderOpen, PieChart, LayoutGrid } from 'lucide-react';
+import { Home, Calendar, Building2, Users, Settings, BarChart2, PlayCircle, Search, X, Monitor, Smartphone, Phone, Contact, Banknote, FolderOpen, PieChart, LayoutGrid } from 'lucide-react';
 import { PIPELINE_LABELS, type PipelineStage } from '@/lib/booking';
 import { CITIES } from '@/lib/cities';
-import { isManager } from '@/lib/roles';
+import { installDemoMode, isDemoFrame } from '@/lib/howto/demo-mode';
+
+// Inside the How-To player's demo frame (and only there), answer every API call from sample data.
+if (typeof window !== 'undefined') installDemoMode();
 
 // Bottom bar (5 slots) differs by tier; everything else lives in the More sheet.
 const NAV_MANAGER = [
@@ -29,12 +31,12 @@ const MORE_MANAGER = [
   { href: '/staff/stats',       label: 'Stats',     icon: BarChart2 },
   { href: '/staff/reports',     label: 'Reports',   icon: PieChart },
   { href: '/staff/documents',   label: 'Documents', icon: FolderOpen },
-  { href: '/staff/guide',       label: 'Guide',     icon: BookOpen },
+  { href: '/staff/howto',       label: 'How-To',    icon: PlayCircle },
 ];
 const MORE_BOOKING = [
   { href: '/staff/availability',label: 'Schedule',  icon: Settings },
   { href: '/staff/stats',       label: 'Stats',     icon: BarChart2 },
-  { href: '/staff/guide',       label: 'Guide',     icon: BookOpen },
+  { href: '/staff/howto',       label: 'How-To',    icon: PlayCircle },
 ];
 
 interface SearchResult {
@@ -60,8 +62,6 @@ function cityName(slug: string | null) {
 export default function StaffShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
 
   // Desktop / phone width toggle (persisted)
   const [wide, setWide] = useState(false);
@@ -110,59 +110,48 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
   };
 
   const isLoginPage = pathname.startsWith('/staff/login');
+  const isHowTo = pathname.startsWith('/staff/howto'); // full-screen How-To menu + player
 
+  // Access is the shared staff PIN (middleware + signed cookie). Nothing to check here;
+  // just register the service worker + push subscription once signed in.
   useEffect(() => {
-    if (isLoginPage) { setReady(true); return; }
-    const sb = supabaseBrowser();
-    sb.auth.getSession().then(({ data: { session } }) => {
-      if (!session) { router.replace('/staff/login'); return; }
-      setUserEmail(session.user.email ?? null);
-      setReady(true);
-      // Register service worker + request push subscription
-      if ('serviceWorker' in navigator && 'PushManager' in window) {
-        navigator.serviceWorker.register('/sw.js').then(async (reg) => {
-          const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-          if (!vapidKey) return;
-          const existing = await reg.pushManager.getSubscription();
-          if (existing) return; // already subscribed
-          const sub = await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: vapidKey,
-          });
-          await fetch('/api/push/subscribe', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(sub),
-          });
-        }).catch(() => {/* push not supported or blocked */});
-      }
-    });
-  }, [isLoginPage, router]);
+    if (isLoginPage || isDemoFrame()) return;
+    if ('serviceWorker' in navigator && 'PushManager' in window) {
+      navigator.serviceWorker.register('/sw.js').then(async (reg) => {
+        const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+        if (!vapidKey) return;
+        const existing = await reg.pushManager.getSubscription();
+        if (existing) return; // already subscribed
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: vapidKey,
+        });
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sub),
+        });
+      }).catch(() => {/* push not supported or blocked */});
+    }
+  }, [isLoginPage]);
 
-  if (isLoginPage) return <>{children}</>;
-  if (!ready) {
-    return (
-      <div className="min-h-screen bg-iron-900 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (isLoginPage || isHowTo) return <div className="cg-staff min-h-dvh">{children}</div>;
 
   const signOut = async () => {
-    await supabaseBrowser().auth.signOut();
-    router.replace('/staff/login');
+    await fetch('/api/staff/pin', { method: 'DELETE' });
+    window.location.replace('/staff/login');
   };
 
   const shell = wide ? 'max-w-5xl' : 'max-w-lg';
-  const manager = isManager(userEmail);
+  const manager = true; // one shared PIN: everyone sees the full back office
   const navItems = manager ? NAV_MANAGER : NAV_BOOKING;
   const moreItems = manager ? MORE_MANAGER : MORE_BOOKING;
   const moreActive = moreItems.some(({ href }) => pathname.startsWith(href));
 
   return (
-    <div className="flex flex-col h-dvh bg-iron-50">
+    <div className="cg-staff flex flex-col h-dvh">
       {/* Top bar */}
-      <header className="bg-iron-900 px-4 shrink-0 relative z-50">
+      <header className="cg-topbar px-4 shrink-0 relative z-50">
         <div className={`${shell} mx-auto h-14 flex items-center justify-between gap-3`}>
           <div className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -172,23 +161,23 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
           <div className="flex items-center gap-1.5">
             <button onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
               aria-label="Search people"
-              className={`p-2 rounded-xl transition-colors ${searchOpen ? 'bg-brand-600 text-white' : 'text-iron-400 hover:text-white hover:bg-white/10'}`}>
-              <Search size={17} />
+              className={`cg-icon-btn ${searchOpen ? 'is-on' : ''}`}>
+              <Search size={16} />
             </button>
             <button onClick={toggleWide}
               aria-label={wide ? 'Switch to phone layout' : 'Switch to desktop layout'}
               title={wide ? 'Phone layout' : 'Desktop layout'}
-              className="hidden md:block p-2 rounded-xl text-iron-400 hover:text-white hover:bg-white/10 transition-colors">
-              {wide ? <Smartphone size={17} /> : <Monitor size={17} />}
+              className="cg-icon-btn !hidden md:!inline-flex">
+              {wide ? <Smartphone size={16} /> : <Monitor size={16} />}
             </button>
-            <Link href="/staff/password" className="text-xs text-iron-400 hover:text-white transition-colors pl-1.5">Password</Link>
-            <button onClick={signOut} className="text-xs text-iron-400 hover:text-white transition-colors pl-1.5">Sign out</button>
+            <Link href="/staff/password" className="cg-link-pill ml-1">PIN</Link>
+            <button onClick={signOut} className="cg-link-pill">Sign out</button>
           </div>
         </div>
 
         {/* Search panel */}
         {searchOpen && (
-          <div className="absolute left-0 right-0 top-14 bg-iron-900 border-t border-white/10 shadow-2xl pb-3 px-4">
+          <div className="cg-topbar absolute left-0 right-0 top-14 pb-3 px-4">
             <div className={`${shell} mx-auto`}>
               <div className="relative mt-3">
                 <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-iron-400" />
@@ -198,7 +187,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
                   onChange={e => setQuery(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Escape') closeSearch(); }}
                   placeholder="Search any name, phone, or email…"
-                  className="w-full rounded-xl bg-white/10 border border-white/15 pl-10 pr-10 py-3 text-sm text-white placeholder:text-iron-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full rounded-full bg-white/10 border border-white/15 pl-10 pr-10 py-3 text-base text-white placeholder:text-iron-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
                 {query && (
                   <button onClick={() => setQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-iron-400 hover:text-white">
@@ -208,7 +197,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
               </div>
 
               {query.trim().length >= 2 && (
-                <div className="mt-2 max-h-[50vh] overflow-y-auto rounded-xl bg-white shadow-xl divide-y divide-iron-50">
+                <div className="cg-pop mt-2 max-h-[50vh] overflow-y-auto rounded-xl border border-white/15 divide-y divide-iron-100">
                   {searching && results.length === 0 && tenantHits.length === 0 && (
                     <p className="px-4 py-4 text-center text-iron-800 text-sm">Searching…</p>
                   )}
@@ -217,7 +206,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
                   )}
                   {(manager ? tenantHits : []).map(t => (
                     <button key={`t-${t.id}`} onClick={() => { closeSearch(); router.push(`/staff/tenants/${t.tenancy_id}`); }}
-                      className="w-full text-left px-4 py-3 hover:bg-iron-50 transition-colors">
+                      className="w-full text-left px-4 py-3 hover:bg-white/5 transition-colors">
                       <div className="flex items-center justify-between gap-2">
                         <p className="font-semibold text-iron-900 text-sm truncate">{t.name}</p>
                         <span className="text-[10px] font-medium px-2 py-0.5 rounded-lg bg-green-50 text-green-700 shrink-0">
@@ -236,7 +225,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
                     const onWaitlist = (r.waitlist ?? []).length > 0;
                     return (
                       <button key={r.id} onClick={() => openResult(r)}
-                        className="w-full text-left px-4 py-3 hover:bg-iron-50 transition-colors">
+                        className="w-full text-left px-4 py-3 hover:bg-white/5 transition-colors">
                         <div className="flex items-center justify-between gap-2">
                           <p className="font-semibold text-iron-900 text-sm truncate">{r.name}</p>
                           <div className="flex gap-1 shrink-0">
@@ -281,15 +270,15 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
       {moreOpen && (
         <>
           <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setMoreOpen(false)} />
-          <div className="fixed bottom-[60px] left-0 right-0 z-50 px-3 pb-2">
-            <div className={`${shell} mx-auto bg-white rounded-2xl shadow-2xl border border-iron-100 p-2 grid grid-cols-4 gap-1`}>
+          <div className="fixed bottom-[64px] left-0 right-0 z-50 px-3 pb-2">
+            <div className={`${shell} mx-auto cg-pop rounded-2xl border border-white/15 p-2 grid grid-cols-4 gap-1`}>
               {moreItems.map(({ href, label, icon: Icon }) => {
                 const active = pathname.startsWith(href);
                 return (
                   <Link key={href} href={href} onClick={() => setMoreOpen(false)}
-                    className={`flex flex-col items-center gap-1 rounded-xl py-3 transition-colors ${active ? 'bg-brand-50 text-brand-600' : 'text-iron-900 hover:bg-iron-50'}`}>
-                    <Icon size={20} strokeWidth={active ? 2 : 1.5} />
-                    <span className="text-[10px] font-medium">{label}</span>
+                    className={`cg-tab flex flex-col items-center gap-1 rounded-xl py-3 hover:bg-white/5 ${active ? 'is-on' : ''}`}>
+                    <span className="cg-tab-ico"><Icon size={19} strokeWidth={active ? 2.2 : 1.6} /></span>
+                    <span className="text-xs font-semibold">{label}</span>
                   </Link>
                 );
               })}
@@ -299,7 +288,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
       )}
 
       {/* Bottom nav */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-iron-100 safe-area-pb z-40">
+      <nav className="cg-tabbar fixed bottom-0 left-0 right-0 safe-area-pb z-40">
         <div className={`${shell} mx-auto flex`}>
           {navItems.map(({ href, label, icon: Icon }) => {
             const active = href === '/staff' ? pathname === '/staff' : pathname.startsWith(href);
@@ -308,19 +297,19 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
                 key={href}
                 href={href}
                 onClick={() => setMoreOpen(false)}
-                className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 transition-colors ${active ? 'text-brand-600' : 'text-iron-900 hover:text-brand-600'}`}
+                className={`cg-tab flex-1 flex flex-col items-center gap-0.5 py-2 ${active ? 'is-on' : ''}`}
               >
-                <Icon size={22} strokeWidth={active ? 2 : 1.5} />
-                <span className="text-[10px] font-medium">{label}</span>
+                <span className="cg-tab-ico"><Icon size={20} strokeWidth={active ? 2.2 : 1.6} /></span>
+                <span className="text-xs font-semibold">{label}</span>
               </Link>
             );
           })}
           <button
             onClick={() => setMoreOpen(v => !v)}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 transition-colors ${moreOpen || moreActive ? 'text-brand-600' : 'text-iron-900 hover:text-brand-600'}`}
+            className={`cg-tab flex-1 flex flex-col items-center gap-0.5 py-2 ${moreOpen || moreActive ? 'is-on' : ''}`}
           >
-            <LayoutGrid size={22} strokeWidth={moreOpen || moreActive ? 2 : 1.5} />
-            <span className="text-[10px] font-medium">More</span>
+            <span className="cg-tab-ico"><LayoutGrid size={20} strokeWidth={moreOpen || moreActive ? 2.2 : 1.6} /></span>
+            <span className="text-xs font-semibold">More</span>
           </button>
         </div>
       </nav>

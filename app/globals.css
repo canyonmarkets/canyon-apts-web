@@ -261,3 +261,250 @@ body::after {
   .tilt-card { transition: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CANYON GLASS · staff back office (/staff/*)  — added Dec 6 2026
+   The house look from CANYON-HQ/Canyon Branding/GLASS-UI-TEMPLATE.
+   Everything is scoped to .cg-staff (set in StaffShell + login/password pages),
+   so the public site keeps its light theme.
+
+   How it works: the staff pages were written for a light theme with Tailwind
+   colour utilities. Tailwind v4 utilities read colour variables, so inside
+   .cg-staff the light greys are re-pointed at light-on-dark values and the
+   pale tints become tinted glass. Surfaces that must stay dark (bg-iron-900
+   and friends) are pinned explicitly below.
+
+   Rules kept from the template: no backdrop-filter on anything that stays on
+   screen (pop-ups only), looping animations only move or fade, orange is an
+   accent. These blocks are deliberately NOT in a @layer so they beat utilities.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.cg-staff {
+  --cg-bg: #0F0E10;
+  --cg-ink: #FAF6F0;
+  --cg-ink-soft: #DDD3C6;
+  --cg-ink-mute: #B9AD9D;
+  --cg-ember-text: #F0824C;
+  --cg-glass: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
+  --cg-edge: rgba(255,255,255,0.16);
+  --cg-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 16px 36px rgba(0,0,0,0.30);
+  --cg-spring: cubic-bezier(0.3, 1.4, 0.5, 1);
+
+  /* greys → light-on-dark */
+  --color-iron-50:  rgba(255,255,255,0.05);
+  --color-iron-100: rgba(255,255,255,0.13);
+  --color-iron-200: rgba(255,255,255,0.18);
+  --color-iron-300: rgba(255,255,255,0.42);
+  --color-iron-400: #9C9187;
+  --color-iron-500: #B0A59A;
+  --color-iron-600: #C6BBAF;
+  --color-iron-700: #D8CEC2;
+  --color-iron-800: #DDD3C6;
+  --color-iron-900: #FAF6F0;
+  --color-stone-50:  rgba(255,255,255,0.05);
+  --color-stone-100: rgba(255,255,255,0.10);
+  --color-stone-200: rgba(255,255,255,0.16);
+  --color-stone-300: rgba(255,255,255,0.22);
+  --color-stone-500: #B0A59A;
+
+  /* pale ember tints → ember glass */
+  --color-brand-50:  rgba(232,93,32,0.14);
+  --color-brand-100: rgba(232,93,32,0.24);
+  --color-brand-200: rgba(240,130,76,0.45);
+  --color-brand-300: rgba(240,130,76,0.65);
+
+  /* status tints → tinted glass; dark text shades → light so they read on glass */
+  --color-amber-50: rgba(245,158,11,0.13);  --color-amber-100: rgba(245,158,11,0.22);
+  --color-amber-200: rgba(245,158,11,0.40); --color-amber-300: rgba(252,211,77,0.60);
+  --color-amber-700: #FCD34D;
+  --color-green-50: rgba(34,197,94,0.13);   --color-green-100: rgba(34,197,94,0.22);
+  --color-green-200: rgba(74,222,128,0.40);
+  --color-green-700: #86EFAC; --color-green-800: #A7F3C0; --color-green-900: #BBF7D0;
+  --color-red-50: rgba(239,68,68,0.13);     --color-red-100: rgba(239,68,68,0.22);
+  --color-red-200: rgba(248,113,113,0.40);  --color-red-300: rgba(248,113,113,0.60);
+  --color-blue-50: rgba(59,130,246,0.14);   --color-blue-100: rgba(59,130,246,0.24);
+  --color-blue-700: #93C5FD;
+  --color-purple-50: rgba(169,112,255,0.14); --color-purple-100: rgba(169,112,255,0.24);
+  --color-purple-200: rgba(169,112,255,0.42);
+  --color-purple-700: #D2B6FF;
+  --color-teal-50: rgba(45,212,191,0.14);
+  --color-teal-700: #7FE6D6;
+
+  color: var(--cg-ink);
+  color-scheme: dark;
+  font-weight: 440;
+  background:
+    radial-gradient(60vw 50vh at 12% 8%,  rgba(232,93,32,0.20), transparent 70%),
+    radial-gradient(55vw 55vh at 92% 30%, rgba(70,110,160,0.22), transparent 70%),
+    radial-gradient(60vw 50vh at 40% 100%, rgba(120,70,130,0.16), transparent 70%),
+    var(--cg-bg);
+  background-attachment: fixed;
+}
+
+/* Type: Nokian page titles stay; section labels + numbers go to Oswald */
+.cg-staff .font-mono { font-family: 'Oswald', sans-serif; font-weight: 600; letter-spacing: 0.12em; }
+.cg-staff h1.font-display { text-shadow: 0 2px 18px rgba(0,0,0,0.45); }
+
+/* Mid-strength text shades that are also used as fills: retint the TEXT only */
+.cg-staff .text-brand-500, .cg-staff .text-brand-600, .cg-staff .text-brand-700,
+.cg-staff .hover\:text-brand-600:hover, .cg-staff .hover\:text-brand-700:hover { color: var(--cg-ember-text); }
+.cg-staff .text-brand-700\/70 { color: rgba(240,130,76,0.75); }
+.cg-staff .text-brand-100 { color: #FDE6D8; }
+.cg-staff .text-brand-200 { color: #FAC9AE; }
+.cg-staff .text-green-600 { color: #4ADE80; }
+.cg-staff .text-red-500, .cg-staff .text-red-600, .cg-staff .text-red-700,
+.cg-staff .hover\:text-red-500:hover, .cg-staff .hover\:text-red-600:hover, .cg-staff .hover\:text-red-700:hover { color: #FF8A8A; }
+.cg-staff .text-amber-500, .cg-staff .text-amber-600 { color: #FBBF24; }
+.cg-staff .text-blue-600 { color: #93C5FD; }
+.cg-staff .text-purple-500, .cg-staff .text-purple-600 { color: #C4A2FF; }
+
+/* ── One card style: every white panel becomes clear glass ── */
+.cg-staff .bg-white {
+  background: var(--cg-glass);
+  border-color: var(--cg-edge);
+  box-shadow: var(--cg-shadow);
+}
+.cg-staff .bg-white.border-iron-100, .cg-staff .bg-white.border-iron-200 { border-color: var(--cg-edge); }
+.cg-staff .hover\:bg-white:hover { background: rgba(255,255,255,0.12); }
+
+/* Pop-ups (modals, sheets) sit over the page: give them a solid-ish backing.
+   Blur is allowed here because they are only on screen briefly. */
+.cg-staff .fixed .bg-white, .cg-staff .cg-pop {
+  background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.05)), rgba(24,21,22,0.94);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.22) inset, 0 30px 80px rgba(0,0,0,0.55);
+}
+.cg-staff .fixed .bg-white .bg-white { background: var(--cg-glass); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.cg-staff .bg-black\/60, .cg-staff .bg-black\/40 { background: rgba(6,5,6,0.62); }
+
+/* Dark "headline" cards (rent totals, booking summary, tenant header):
+   a needs-attention tile with an ember edge */
+.cg-staff .bg-iron-900 {
+  background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03)), rgba(20,17,18,0.80);
+  border: 1px solid var(--cg-edge);
+  box-shadow: var(--cg-shadow);
+}
+.cg-staff div.bg-iron-900.rounded-2xl { border-left: 4px solid #F7A874; }
+.cg-staff .bg-iron-800 { background: rgba(255,255,255,0.12); }
+.cg-staff .bg-iron-700, .cg-staff .hover\:bg-iron-700:hover { background: rgba(255,255,255,0.18); }
+.cg-staff .bg-iron-900\/55 { background: rgba(15,14,16,0.60); }
+.cg-staff .border-iron-900 { border-color: rgba(255,255,255,0.40); }
+.cg-staff .from-iron-900\/10 { --tw-gradient-from: rgba(15,14,16,0.10); }
+.cg-staff .to-iron-900\/90 { --tw-gradient-to: rgba(15,14,16,0.90); }
+/* the dark "All" filter chip */
+.cg-staff button.bg-iron-900 { background: rgba(255,255,255,0.20); border: 1px solid rgba(255,255,255,0.30); }
+
+/* ── Buttons: every solid brand button is the ember lens, every one a pill ── */
+.cg-staff :is(button, a).bg-brand-600, .cg-staff :is(button, a).bg-brand-500 {
+  position: relative;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(246,128,74,0.97), rgba(201,75,12,0.97));
+  box-shadow: 0 1px 0 rgba(255,255,255,0.55) inset, 0 -1px 0 rgba(0,0,0,0.25) inset, 0 0 0 1px rgba(255,190,150,0.35), 0 6px 18px rgba(232,93,32,0.40);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 0.05em;
+  transition: transform 0.18s var(--cg-spring), box-shadow 0.18s, background 0.18s;
+}
+.cg-staff :is(button, a).bg-brand-600:hover:not(:disabled),
+.cg-staff :is(button, a).bg-brand-500:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, rgba(250,142,90,1), rgba(214,84,18,1));
+  box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 -1px 0 rgba(0,0,0,0.25) inset, 0 0 0 1px rgba(255,190,150,0.5), 0 10px 26px rgba(232,93,32,0.55);
+}
+.cg-staff :is(button, a).bg-brand-600:active:not(:disabled) { transform: scale(0.97, 0.94); }
+/* green confirm lens + red glass */
+.cg-staff :is(button, a).bg-green-600 {
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(64,214,128,0.95), rgba(22,150,70,0.95));
+  box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 -1px 0 rgba(0,0,0,0.22) inset, 0 6px 18px rgba(34,197,94,0.35);
+}
+.cg-staff :is(button, a).bg-red-600 {
+  border-radius: 999px;
+  border: 1px solid rgba(255,138,138,0.45);
+  color: #FFE1E1;
+  background: linear-gradient(180deg, rgba(248,113,113,0.40), rgba(220,38,38,0.28));
+  box-shadow: 0 1px 0 rgba(255,255,255,0.25) inset, 0 4px 12px rgba(220,38,38,0.20);
+}
+.cg-staff .hover\:bg-red-700:hover { background: linear-gradient(180deg, rgba(248,113,113,0.55), rgba(220,38,38,0.40)); }
+/* gradient brand banners keep their ember, softened */
+.cg-staff .from-brand-600, .cg-staff .from-brand-700 { box-shadow: var(--cg-shadow); }
+
+/* Small tinted pills (status chips) get the glass rim + glow */
+.cg-staff span.rounded-lg[class*="bg-"][class*="-50"],
+.cg-staff span.rounded-full[class*="bg-"][class*="-50"] {
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.20) inset;
+}
+
+/* ── Form fields: dark wells ── */
+.cg-staff :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+  background-color: rgba(0,0,0,0.35);
+  border-color: var(--cg-edge);
+  color: var(--cg-ink);
+}
+.cg-staff :is(input, select, textarea):focus { border-color: #E85D20; }
+.cg-staff select option { background: #1A1719; color: var(--cg-ink); }
+.cg-staff input[type="checkbox"], .cg-staff input[type="radio"] { accent-color: #E85D20; }
+
+/* ── Shell chrome ── */
+.cg-staff .cg-topbar {
+  background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)), rgba(15,14,16,0.92);
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+.cg-staff .cg-tabbar {
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)), #141214;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.30);
+}
+.cg-staff .cg-tab { color: #C9BEB0; transition: color 0.2s; }
+.cg-staff .cg-tab:hover { color: #fff; }
+.cg-staff .cg-tab-ico { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 30px; border-radius: 999px; transition: transform 0.2s var(--cg-spring), background 0.2s; }
+.cg-staff .cg-tab.is-on { color: #fff; }
+.cg-staff .cg-tab.is-on .cg-tab-ico {
+  background: linear-gradient(180deg, #F0703A, #C94B0C);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.35) inset, 0 6px 16px rgba(232,93,32,0.45);
+}
+.cg-staff .cg-tab:active .cg-tab-ico { transform: scale(0.92); }
+.cg-staff .cg-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 999px;
+  border: 1px solid var(--cg-edge);
+  background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04));
+  color: var(--cg-ink-soft);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.26) inset, 0 3px 8px rgba(0,0,0,0.22);
+  transition: transform 0.18s var(--cg-spring), color 0.15s;
+}
+.cg-staff .cg-icon-btn:hover { transform: translateY(-1px); color: #fff; }
+.cg-staff .cg-icon-btn.is-on { color: #fff; border: none; background: linear-gradient(180deg, #F0703A, #C94B0C); }
+.cg-staff .cg-link-pill {
+  font-size: 12px; font-weight: 600; color: var(--cg-ink-soft);
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+  transition: color 0.15s, background 0.15s;
+}
+.cg-staff .cg-link-pill:hover { color: #fff; background: rgba(255,255,255,0.11); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cg-staff *, .cg-staff *::before, .cg-staff *::after { transition: none !important; }
+}
+
+/* ── Staff PIN pad (/staff/login) ── */
+.cg-staff .pin-dot { width: 14px; height: 14px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.45); transition: transform 0.18s var(--cg-spring), background 0.15s; }
+.cg-staff .pin-dot.is-on { background: linear-gradient(180deg, #F6804A, #C94B0C); border-color: rgba(255,190,150,0.6); box-shadow: 0 0 10px rgba(232,93,32,0.55); transform: scale(1.1); }
+.cg-staff .pin-key {
+  height: 60px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+  color: #F3EDE5; font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.30) inset, 0 -1px 0 rgba(0,0,0,0.22) inset, 0 4px 12px rgba(0,0,0,0.25);
+  transition: transform 0.15s var(--cg-spring), background 0.15s;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.cg-staff .pin-key:hover { background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.09)); }
+.cg-staff .pin-key:active { transform: scale(0.92); }
+.cg-staff .pin-key.is-fn { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #C9BEB0; background: rgba(255,255,255,0.04); }
+@keyframes pin-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+.cg-staff .pin-shake { animation: pin-shake 0.38s ease; }
+@media (prefers-reduced-motion: reduce) { .cg-staff .pin-shake { animation: none; } }

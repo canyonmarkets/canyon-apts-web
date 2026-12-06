@@ -4,12 +4,13 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, AlertTriangle, Clock, Send } from 'lucide-react';
 import { currentMonday, shiftMonday, fmtWeek, fmtWeekLong, weekPhase } from '@/lib/rent';
+import { rateForWeek, type RateChange } from '@/lib/rate';
 import { RecordPaymentModal } from '@/app/staff/_components/RecordPayment';
 import { EmailModal } from '@/app/staff/_components/EmailModal';
 
 interface Person { id: string; is_primary: boolean; name: string; phone: string | null; email?: string | null; }
 interface Unit { id: string; title: string; complex_name: string | null; unit_number: string | null; }
-interface Tenancy { id: string; weekly_rate: number; move_in: string | null; tenants: Person[]; units: Unit | null; }
+interface Tenancy { id: string; weekly_rate: number; rate_changes?: RateChange[] | null; move_in: string | null; tenants: Person[]; units: Unit | null; }
 interface Payment { id: string; tenancy_id: string; type: string; amount: number; method: string | null; late: boolean; }
 interface Overage { id: string; tenancy_id: string; month: string; overage: number; }
 
@@ -48,7 +49,9 @@ export default function RentDayPage() {
   const rows = tenancies
     // A tenancy only owes for weeks on/after its move-in week
     .filter(t => !t.move_in || t.move_in <= week)
-    .map(t => {
+    .map(raw => {
+      // The rate in effect for the week being viewed (a scheduled change only counts from its week on)
+      const t = { ...raw, weekly_rate: rateForWeek(raw, week) };
       const pays = payments.filter(p => p.tenancy_id === t.id);
       const rentPaid = pays.filter(p => p.type === 'rent').reduce((s, p) => s + Number(p.amount), 0);
       const feesPaid = pays.filter(p => p.type === 'late_fee').reduce((s, p) => s + Number(p.amount), 0);
@@ -72,6 +75,7 @@ export default function RentDayPage() {
     paidCount: rows.filter(r => r.status === 'paid').length,
   };
   const unpaid = rows.filter(r => r.status !== 'paid');
+  const rateIn = (t: Tenancy) => rateForWeek(t, week);
 
   return (
     <div className="space-y-4">
@@ -174,7 +178,7 @@ export default function RentDayPage() {
       {payFor && (
         <RecordPaymentModal
           tenancyId={payFor.id}
-          weeklyRate={Number(payFor.weekly_rate)}
+          weeklyRate={rateIn(payFor)}
           defaultWeek={week}
           defaultLate={isCurrentWeek && (phase === 'late_window' || phase === 'buffer_night')}
           onDone={() => load(week)}
@@ -190,8 +194,8 @@ export default function RentDayPage() {
             defaultTemplateKey={phase === 'late_window' ? 'late_fee' : 'checkout_instructions'}
             vars={{
               name: p?.name?.split(' ')[0] ?? 'there',
-              amount: fmtMoney(Number(emailFor.weekly_rate)),
-              total: fmtMoney(Number(emailFor.weekly_rate) + 50),
+              amount: fmtMoney(rateIn(emailFor)),
+              total: fmtMoney(rateIn(emailFor) + 50),
               unit: emailFor.units ? `${emailFor.units.complex_name || emailFor.units.title}${emailFor.units.unit_number ? ' #' + emailFor.units.unit_number : ''}` : '',
               week: fmtWeek(week),
             }}

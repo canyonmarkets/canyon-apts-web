@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireManager } from '@/lib/staff-auth';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { syncRates } from '@/lib/rate-sync';
 
 // GET ?week=YYYY-MM-DD (a Monday) → everything the Rent Day screen needs:
 // active tenancies + that week's payments + pending utility overages.
@@ -16,7 +17,8 @@ export async function GET(req: NextRequest) {
   const db = supabaseAdmin();
   const [tenanciesRes, paymentsRes, utilityRes] = await Promise.all([
     db.from('tenancies')
-      .select('id, weekly_rate, status, move_in, move_out, tenants(id, is_primary, name, phone, email), units(id, title, complex_name, unit_number)')
+      // '*' so rate_changes comes along (and nothing breaks before that column exists)
+      .select('*, tenants(id, is_primary, name, phone, email), units(id, title, complex_name, unit_number)')
       .eq('status', 'active'),
     db.from('tenant_payments').select('*').eq('week_due', week),
     db.from('utility_charges').select('id, tenancy_id, month, overage, status').eq('status', 'pending'),
@@ -24,7 +26,7 @@ export async function GET(req: NextRequest) {
 
   if (tenanciesRes.error) return NextResponse.json({ error: tenanciesRes.error.message }, { status: 500 });
   return NextResponse.json({
-    tenancies: tenanciesRes.data ?? [],
+    tenancies: await syncRates(db, tenanciesRes.data ?? []),
     payments: paymentsRes.data ?? [],
     pending_overages: utilityRes.data ?? [],
   });

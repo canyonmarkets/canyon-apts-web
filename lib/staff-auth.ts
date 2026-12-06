@@ -1,23 +1,22 @@
 import { NextResponse } from 'next/server';
-import { supabaseServer } from '@/lib/supabase/server';
-import { isManager } from '@/lib/roles';
+import { cookies } from 'next/headers';
+import { STAFF_COOKIE, verifyStaffToken } from '@/lib/staff-cookie';
+import { staffAccountId } from '@/lib/staff-pin';
 
+// Staff access since Dec 6 2026: one shared family PIN (see /staff/login and
+// lib/staff-pin.ts). A device that entered the PIN carries a signed cookie for
+// about a year. There is one staff identity, recorded as the properties@ account.
+//
+// The old manager-vs-caller split (lib/roles.ts) no longer applies: anyone with
+// the PIN sees everything. If a caller who must NOT see the tenant side is ever
+// hired, that split needs a second PIN.
 export async function requireStaff() {
-  const sb = await supabaseServer();
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) {
+  const jar = await cookies();
+  if (!(await verifyStaffToken(jar.get(STAFF_COOKIE)?.value))) {
     return { user: null, userId: null, error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
   }
-  return { user, userId: user.id, error: null };
+  const userId = await staffAccountId();
+  return { user: { id: userId, email: 'staff' }, userId, error: null };
 }
 
-// Back-office routes (tenants, payments, documents, reports): manager tier only.
-// A hired caller on the properties@ login gets a 403 here even with a valid session.
-export async function requireManager() {
-  const { user, userId, error } = await requireStaff();
-  if (error) return { user: null, userId: null, error };
-  if (!isManager(user!.email)) {
-    return { user: null, userId: null, error: NextResponse.json({ error: 'Forbidden' }, { status: 403 }) };
-  }
-  return { user, userId, error: null };
-}
+export const requireManager = requireStaff;

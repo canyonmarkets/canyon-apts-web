@@ -7,7 +7,8 @@ import { CITIES } from '@/lib/cities';
 import { RecordPaymentModal, MoveInWizard } from '@/app/staff/_components/RecordPayment';
 import { EmailModal, type EmailVars } from '@/app/staff/_components/EmailModal';
 import { AgreementWizard } from '@/app/staff/_components/AgreementWizard';
-import { currentMonday, fmtWeek } from '@/lib/rent';
+import { currentMonday, fmtWeek, nextMondayAfter, mondayOf } from '@/lib/rent';
+import { upcomingRateChange, type RateChange } from '@/lib/rate';
 
 interface Person { id: string; is_primary: boolean; name: string; phone: string | null; email: string | null; }
 interface Unit {
@@ -21,7 +22,7 @@ interface TenancyEvent { id: string; type: string; note: string | null; created_
 interface Doc { id: string; name: string; created_at: string; }
 interface MessageRow { id: string; type: string; recipient: string | null; sent_at: string; meta: { subject?: string; automated?: boolean } | null; }
 interface Tenancy {
-  id: string; weekly_rate: number; status: 'active' | 'moved_out';
+  id: string; weekly_rate: number; status: 'active' | 'moved_out'; rate_changes?: RateChange[] | null;
   move_in: string | null; move_out: string | null; notice_given_at: string | null;
   deposit_total: number; deposit_status: 'holding' | 'returned' | 'kept'; deposit_returned_amount: number | null;
   kids: number | null; pets: string | null; notes: string | null;
@@ -48,6 +49,9 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
   const [utility, setUtility] = useState<UtilityCharge[]>([]);
   const [editRate, setEditRate] = useState(false);
   const [rateVal, setRateVal] = useState('');
+  const [rateFrom, setRateFrom] = useState('');
+  const [rateErr, setRateErr] = useState('');
+  const [rateSaving, setRateSaving] = useState(false);
   const [addPerson, setAddPerson] = useState(false);
   const [personForm, setPersonForm] = useState({ name: '', phone: '', email: '' });
   const [notesVal, setNotesVal] = useState('');
@@ -89,11 +93,39 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
     if (res.ok) await load();
   };
 
+  const openRate = () => {
+    setRateVal('');
+    // Usual notice is about two weeks: the first Monday at least 14 days from today.
+    const d = new Date(); d.setDate(d.getDate() + 13);
+    const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    setRateFrom(nextMondayAfter(ymd));
+    setRateErr('');
+    setEditRate(true);
+  };
+  const saveRate = async () => {
+    if (rateSaving) return;
+    setRateSaving(true);
+    setRateErr('');
+    const res = await fetch(`/api/staff/tenants/${id}/rate`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rate: Number(rateVal), from: rateFrom }),
+    });
+    setRateSaving(false);
+    if (res.ok) { setEditRate(false); await load(); }
+    else { const d = await res.json().catch(() => ({})); setRateErr(d.error ?? 'Something went wrong.'); }
+  };
+  const cancelRate = async (from: string) => {
+    const res = await fetch(`/api/staff/tenants/${id}/rate?from=${from}`, { method: 'DELETE' });
+    if (res.ok) await load();
+  };
+
   if (!tenancy) {
     return <div className="flex justify-center py-16"><div className="w-8 h-8 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin" /></div>;
   }
 
   const primary = tenancy.tenants.find(p => p.is_primary) ?? tenancy.tenants[0];
+  const upcoming = upcomingRateChange(tenancy);
+  const rateWeek = rateFrom ? mondayOf(new Date(rateFrom + 'T12:00:00Z')) : '';
   const unit = tenancy.units;
   const cityName = unit ? (CITIES.find(c => c.slug === unit.city)?.name ?? unit.city) : null;
   const depositPaid = payments.filter(p => p.type === 'deposit').reduce((s, p) => s + Number(p.amount), 0);
@@ -127,20 +159,16 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
           </span>
         )}
         <div className="flex items-center gap-2 pt-1">
-          {editRate ? (
-            <span className="flex items-center gap-2">
-              <input autoFocus type="number" value={rateVal} onChange={e => setRateVal(e.target.value)}
-                className="w-24 rounded-lg bg-white/10 border border-white/20 px-2 py-1 text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
-              <button onClick={async () => { await patch({ weekly_rate: Number(rateVal) || 0 }); setEditRate(false); }}
-                className="text-xs font-bold text-white bg-brand-600 rounded-lg px-2.5 py-1.5 hover:bg-brand-500">Save</button>
-              <button onClick={() => setEditRate(false)} className="text-xs text-iron-300 hover:text-white">Cancel</button>
+          <button onClick={openRate}
+            className="flex items-center gap-1.5 text-brand-400 font-bold text-lg hover:text-brand-300">
+            {fmtMoney(tenancy.weekly_rate)}<span className="text-xs font-normal text-iron-300">/wk</span>
+            <Pencil size={12} className="text-iron-300" />
+          </button>
+          {upcoming && (
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2 py-1 text-[11px] text-iron-200">
+              Going to <b className="text-white">{fmtMoney(upcoming.rate)}</b> the week of {fmtWeek(upcoming.from)}
+              <button onClick={() => cancelRate(upcoming.from)} title="Cancel this rate change" className="text-iron-300 hover:text-white"><X size={12} /></button>
             </span>
-          ) : (
-            <button onClick={() => { setRateVal(String(tenancy.weekly_rate)); setEditRate(true); }}
-              className="flex items-center gap-1.5 text-brand-400 font-bold text-lg hover:text-brand-300">
-              {fmtMoney(tenancy.weekly_rate)}<span className="text-xs font-normal text-iron-300">/wk</span>
-              <Pencil size={12} className="text-iron-300" />
-            </button>
           )}
         </div>
       </div>
@@ -293,6 +321,41 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
             />
           )}
         </>
+      )}
+      {editRate && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-iron-100">
+              <p className="font-semibold text-iron-900 text-sm">Change weekly rate</p>
+              <button onClick={() => setEditRate(false)} className="text-iron-800 hover:text-iron-600"><X size={18} /></button>
+            </div>
+            <div className="px-5 py-4 space-y-4">
+              <p className="text-sm text-iron-800">Right now: <b className="text-iron-900">{fmtMoney(tenancy.weekly_rate)}/wk</b></p>
+              <div>
+                <p className="text-xs font-semibold text-iron-800 mb-1.5">New weekly rate</p>
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl font-bold text-iron-800">$</span>
+                  <input type="number" inputMode="decimal" autoFocus value={rateVal} onChange={e => setRateVal(e.target.value)} placeholder={String(tenancy.weekly_rate)}
+                    className="flex-1 min-w-0 w-full rounded-xl border border-iron-200 px-4 py-3 text-2xl font-bold text-iron-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-iron-800 mb-1.5">Starts the week of</p>
+                <input type="date" value={rateFrom} onChange={e => setRateFrom(e.target.value)}
+                  className="w-full rounded-xl border border-iron-200 px-4 py-3 text-sm text-iron-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                <p className="text-[11px] text-iron-800 mt-1.5">
+                  {rateWeek ? <>Starts with the rent due <b className="text-iron-900">Monday, {fmtWeek(rateWeek)}</b>. </> : null}
+                  Until then they keep paying {fmtMoney(tenancy.weekly_rate)}. We usually give about two weeks’ notice.
+                </p>
+              </div>
+              {rateErr && <p className="text-red-600 text-xs">{rateErr}</p>}
+              <button onClick={saveRate} disabled={rateSaving || !(Number(rateVal) > 0) || !rateWeek}
+                className="w-full rounded-xl bg-brand-600 py-3.5 text-sm font-bold text-white disabled:opacity-40 hover:bg-brand-700 transition-colors">
+                {rateSaving ? 'Saving…' : Number(rateVal) > 0 && rateWeek ? `Save ${fmtMoney(Number(rateVal))} starting ${fmtWeek(rateWeek)}` : 'Save new rate'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {showPay && (
         <RecordPaymentModal tenancyId={id} weeklyRate={tenancy.weekly_rate} onDone={load} onClose={() => setShowPay(false)} />

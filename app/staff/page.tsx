@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { RefreshCw, Clock, AlertCircle, Flame } from 'lucide-react';
+import Link from 'next/link';
+import { RefreshCw, Clock, AlertCircle, Flame, PlayCircle, ChevronRight } from 'lucide-react';
 import { PIPELINE_LABELS, type PipelineStage } from '@/lib/booking';
 import { CITIES } from '@/lib/cities';
 
@@ -69,6 +70,18 @@ export default function StaffTodayPage() {
           <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
+
+      {/* How-To: the starting point for anyone new or rusty */}
+      <Link href="/staff/howto" className="group flex items-center gap-3 bg-iron-900 rounded-2xl px-4 py-3.5 transition-transform active:scale-[0.99] hover:-translate-y-0.5">
+        <span className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-white bg-brand-600 shadow-lg shadow-brand-600/30">
+          <PlayCircle size={20} />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-white font-semibold text-sm">How do I…?</span>
+          <span className="block text-iron-300 text-xs mt-0.5">Watch any task done on the real screens, step by step.</span>
+        </span>
+        <ChevronRight size={18} className="text-iron-300 group-hover:text-white shrink-0" />
+      </Link>
 
       {/* Waitlist badge */}
       {(data?.waitlistCount ?? 0) > 0 && (

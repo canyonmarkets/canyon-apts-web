@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireManager } from '@/lib/staff-auth';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { syncRates } from '@/lib/rate-sync';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { error } = await requireManager();
@@ -18,6 +19,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   ]);
 
   if (tenancyRes.error) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  await syncRates(db, [tenancyRes.data]);
   return NextResponse.json({
     tenancy: tenancyRes.data,
     payments: paymentsRes.data ?? [],

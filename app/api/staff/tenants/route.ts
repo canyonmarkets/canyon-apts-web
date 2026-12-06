@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireManager } from '@/lib/staff-auth';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { syncRates } from '@/lib/rate-sync';
 
 // GET: full roster — tenancies with their people and unit.
 export async function GET() {
@@ -14,7 +15,7 @@ export async function GET() {
     .order('created_at', { ascending: false });
 
   if (err) return NextResponse.json({ error: err.message }, { status: 500 });
-  return NextResponse.json({ tenancies: data ?? [] });
+  return NextResponse.json({ tenancies: await syncRates(db, data ?? []) });
 }
 
 // POST: create a tenancy + primary tenant (+ optional co-occupants).

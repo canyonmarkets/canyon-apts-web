@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import StaffShell from './StaffShell';
 
+
+
 // Server layout: exists so /staff can declare its OWN web manifest, separate from
 // the public marketing site's. Without this the staff area inherits the root
 // manifest (start_url "/") and installing from a phone would pin the public
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1c1917',
+  themeColor: '#0F0E10',
   // Stops iOS zooming the page when a staff member taps into a form field.
   initialScale: 1,
   maximumScale: 1,
@@ -30,5 +32,13 @@ export const viewport: Viewport = {
 };
 
 export default function StaffLayout({ children }: { children: React.ReactNode }) {
-  return <StaffShell>{children}</StaffShell>;
+  return (
+    <>
+      {/* Canyon glass: Oswald for numbers, section labels and buttons (see .cg-staff in globals.css).
+          Plain stylesheet link: next/font's Oswald failed to resolve under Turbopack dev. */}
+      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" precedence="default" />
+      <StaffShell>{children}</StaffShell>
+    </>
+  );
 }

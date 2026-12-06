@@ -30,6 +30,8 @@ export default function StaffTodayPage() {
   const [data, setData] = useState<{ bookings: Booking[]; followUps: FollowUp[]; waitlistCount: number; hotLeads: Booking[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [alerts, setAlerts] = useState<{ subscribed: boolean; muted: string[]; endpoint: string } | null>(null);
+  const [pushHint, setPushHint] = useState<'enable' | 'denied' | 'install' | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -41,11 +43,22 @@ export default function StaffTodayPage() {
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     // Alert settings are per phone, keyed by this phone's push endpoint.
-    if (!('serviceWorker' in navigator)) return;
+    // iPhones only allow push from the home-screen app, and only ask for
+    // permission after a tap, so a phone without alerts gets a button.
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const standalone = window.matchMedia('(display-mode: standalone)').matches
+      || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      if (ios && !standalone) void Promise.resolve().then(() => setPushHint('install'));
+      return;
+    }
     navigator.serviceWorker.ready
       .then(reg => reg.pushManager?.getSubscription())
       .then(sub => {
-        if (!sub) return null;
+        if (!sub) {
+          setPushHint(Notification.permission === 'denied' ? 'denied' : 'enable');
+          return null;
+        }
         const endpoint = sub.endpoint;
         return fetch('/api/push/subscribe?endpoint=' + encodeURIComponent(endpoint))
           .then(r => r.ok ? r.json() : null)
@@ -53,6 +66,31 @@ export default function StaffTodayPage() {
       })
       .catch(() => {});
   }, []);
+
+  const enableAlerts = async () => {
+    setPushBusy(true);
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { setPushHint(perm === 'denied' ? 'denied' : 'enable'); return; }
+      const reg = await navigator.serviceWorker.ready;
+      const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '';
+      const raw = atob(key.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - key.length % 4) % 4));
+      const sub = (await reg.pushManager.getSubscription()) ?? await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)),
+      });
+      const res = await fetch('/api/push/subscribe', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub),
+      });
+      if (!res.ok) throw new Error('save failed');
+      setAlerts({ subscribed: true, muted: [], endpoint: sub.endpoint });
+      setPushHint(null);
+    } catch {
+      alert("Couldn't turn on alerts on this phone. Try again, or close the app and reopen it from the home screen.");
+    } finally {
+      setPushBusy(false);
+    }
+  };
 
   const toggleBookingAlerts = async () => {
     if (!alerts) return;
@@ -91,6 +129,33 @@ export default function StaffTodayPage() {
         </span>
         <ChevronRight size={18} className="text-iron-300 group-hover:text-white shrink-0" />
       </Link>
+
+      {/* Alerts not on yet for this phone */}
+      {pushHint === 'enable' && (
+        <div className="bg-white rounded-2xl border border-brand-200 px-4 py-3.5 flex items-center gap-3">
+          <span className="text-lg">🔔</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-iron-900">Get new-booking alerts</p>
+            <p className="text-[11px] text-iron-800">A notification on this phone whenever someone books a call.</p>
+          </div>
+          <button onClick={enableAlerts} disabled={pushBusy}
+            className="shrink-0 rounded-full px-4 py-2 text-xs font-bold bg-brand-600 text-white disabled:opacity-50">
+            {pushBusy ? 'Turning on…' : 'Turn on'}
+          </button>
+        </div>
+      )}
+      {pushHint === 'install' && (
+        <div className="bg-white rounded-2xl border border-iron-100 px-4 py-3.5 text-[12px] text-iron-800">
+          <p className="text-sm font-semibold text-iron-900 mb-0.5">Want booking alerts on this iPhone?</p>
+          Tap <b>Share</b>, then <b>Add to Home Screen</b>, and open the app from that icon. Alerts only work from there.
+        </div>
+      )}
+      {pushHint === 'denied' && (
+        <div className="bg-white rounded-2xl border border-iron-100 px-4 py-3.5 text-[12px] text-iron-800">
+          <p className="text-sm font-semibold text-iron-900 mb-0.5">Alerts are blocked on this phone</p>
+          Open <b>Settings</b>, then <b>Notifications</b>, find <b>Canyon Staff</b> and turn on Allow Notifications. Then reopen the app.
+        </div>
+      )}
 
       {/* Waitlist badge */}
       {(data?.waitlistCount ?? 0) > 0 && (

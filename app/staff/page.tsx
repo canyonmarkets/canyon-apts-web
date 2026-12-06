@@ -29,7 +29,7 @@ export default function StaffTodayPage() {
   const router = useRouter();
   const [data, setData] = useState<{ bookings: Booking[]; followUps: FollowUp[]; waitlistCount: number; hotLeads: Booking[] } | null>(null);
   const [loading, setLoading] = useState(true);
-  const [alerts, setAlerts] = useState<{ subscribed: boolean; muted: string[] } | null>(null);
+  const [alerts, setAlerts] = useState<{ subscribed: boolean; muted: string[]; endpoint: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -40,8 +40,17 @@ export default function StaffTodayPage() {
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
-    fetch('/api/push/subscribe').then(r => r.ok ? r.json() : null)
-      .then(d => { if (d) setAlerts({ subscribed: d.subscribed, muted: d.muted_topics }); })
+    // Alert settings are per phone, keyed by this phone's push endpoint.
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.ready
+      .then(reg => reg.pushManager?.getSubscription())
+      .then(sub => {
+        if (!sub) return null;
+        const endpoint = sub.endpoint;
+        return fetch('/api/push/subscribe?endpoint=' + encodeURIComponent(endpoint))
+          .then(r => r.ok ? r.json() : null)
+          .then(d => { if (d) setAlerts({ subscribed: d.subscribed, muted: d.muted_topics, endpoint }); });
+      })
       .catch(() => {});
   }, []);
 
@@ -53,7 +62,7 @@ export default function StaffTodayPage() {
     setAlerts({ ...alerts, muted });
     await fetch('/api/push/subscribe', {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ muted_topics: muted }),
+      body: JSON.stringify({ endpoint: alerts.endpoint, muted_topics: muted }),
     });
   };
 

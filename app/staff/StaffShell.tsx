@@ -120,9 +120,9 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
       navigator.serviceWorker.register('/sw.js').then(async (reg) => {
         const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
         if (!vapidKey) return;
-        const existing = await reg.pushManager.getSubscription();
-        if (existing) return; // already subscribed
-        const sub = await reg.pushManager.subscribe({
+        // Re-send even an existing subscription: saving is per phone and harmless
+        // to repeat, and it heals a phone whose row was lost.
+        const sub = (await reg.pushManager.getSubscription()) ?? await reg.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: vapidKey,
         });

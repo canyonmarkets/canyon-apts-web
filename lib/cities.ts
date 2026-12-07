@@ -3,11 +3,11 @@
  * Phoenix is the canonical hub (handled by the existing flat /{type}-phoenix
  * pages). The other cities get generated spokes at /{type}/{city}.
  * West Valley is intentionally excluded (too far to maintain). Scottsdale is
- * comingSoon — units expected within a few months (2026).
+ * comingSoon: units expected within a few months (2026).
  *
  * Local copy is kept general on purpose: per Jeff, the Phoenix metro reads as
  * one large connected suburb without the distinct neighborhood identities of
- * other major metros — so we lean on freeway access + nearby employers/hospitals
+ * other major metros, so we lean on freeway access + nearby employers/hospitals
  * rather than inventing neighborhood detail.
  */
 export type City = {
@@ -36,7 +36,7 @@ export const CITIES: City[] = [
     name: 'Tempe',
     available: true,
     blurb:
-      'Minutes from Sky Harbor Airport and Arizona State University, with easy access to the Loop 101 and US-60 — convenient to the entire East Valley.',
+      'Minutes from Sky Harbor Airport and Arizona State University, with easy access to the Loop 101 and US-60, convenient to the entire East Valley.',
     anchors: ['Arizona State University', 'Sky Harbor Airport', 'Loop 101', 'US-60'],
   },
   {
@@ -60,12 +60,12 @@ export const CITIES: City[] = [
     name: 'Chandler',
     available: true,
     blurb:
-      'Close to Intel, PayPal, and the Price Road Corridor — ideal for corporate and tech assignment workers, with easy Loop 101 and 202 access.',
+      'Close to Intel, PayPal, and the Price Road Corridor. Ideal for corporate and tech assignment workers, with easy Loop 101 and 202 access.',
     anchors: ['Intel', 'PayPal', 'Price Road Corridor', 'Loop 101', 'Loop 202'],
   },
   // Scottsdale intentionally removed 2026-07-04 (Joleen's request): the "coming soon"
   // presence was attracting Scottsdale-specific callers we can't serve yet and burning
-  // booking slots. Re-add the entry here when a Scottsdale unit is actually secured —
+  // booking slots. Re-add the entry here when a Scottsdale unit is actually secured,
   // the spoke pages, city hub, sitemap entries, and booking dropdown all regenerate
   // from this list automatically.
 ];

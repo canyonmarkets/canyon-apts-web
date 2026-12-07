@@ -7,8 +7,8 @@ import { trackEvent } from '@/lib/analytics';
 /**
  * Standard hero call-to-action pair used across all landing pages, matching the
  * homepage Hero:
- *   1. "Book a Free 15-Min Call" — navigates to /book (in-house booking flow).
- *   2. "View Inventory & Rates"  — opens the live Google Doc inventory list.
+ *   1. "Book a Free 15-Min Call": navigates to /book (in-house booking flow).
+ *   2. "View Inventory & Rates": opens the live Google Doc inventory list.
  *
  * Styled for the dark (stone-900) hero background. Pass `callLabel` to override
  * the primary button text.

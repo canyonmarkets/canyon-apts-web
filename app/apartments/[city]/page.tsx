@@ -29,7 +29,7 @@ export async function generateMetadata({
   if (!c) return {};
   return {
     title: `Furnished Apartments ${c.name} AZ | Weekly & Monthly Housing`,
-    description: `Furnished apartments for rent in ${c.name}, AZ — no credit check, weekly & monthly terms, utilities included. Travel nurse housing, corporate housing, weekly rentals. Canyon Apartments.`,
+    description: `Furnished apartments for rent in ${c.name}, AZ. No credit check, weekly & monthly terms, utilities included. Travel nurse housing, corporate housing, weekly rentals. Canyon Apartments.`,
     alternates: { canonical: `/apartments/${c.slug}` },
   };
 }
@@ -48,7 +48,7 @@ export default async function CityHubPage({ params }: { params: Promise<Params> 
       {
         '@type': 'CollectionPage',
         name: `Furnished Apartments & Short-Term Housing in ${c.name}, AZ`,
-        description: `Canyon Apartments offers fully furnished apartments in ${c.name}, AZ — no credit check, weekly & monthly terms, utilities included.`,
+        description: `Canyon Apartments offers fully furnished apartments in ${c.name}, AZ. No credit check, weekly & monthly terms, utilities included.`,
         url: `${SITE.baseUrl}/apartments/${c.slug}`,
         about: { '@type': 'City', name: `${c.name}, Arizona` },
         hasPart: HOUSING_TYPES.map((t) => ({
@@ -91,7 +91,7 @@ export default async function CityHubPage({ params }: { params: Promise<Params> 
           </p>
           {c.comingSoon && (
             <p className="inline-block rounded-full bg-brand-600/20 border border-brand-500/40 text-brand-300 text-sm px-4 py-1.5 mb-6">
-              {c.name} units are coming soon — ask about upcoming availability.
+              {c.name} units are coming soon. Ask about upcoming availability.
             </p>
           )}
           <div className="mt-2">
@@ -153,7 +153,7 @@ export default async function CityHubPage({ params }: { params: Promise<Params> 
                 Hospitals Near {c.name}
               </h2>
               <p className="text-stone-600 text-sm text-center max-w-2xl mx-auto mb-10 leading-relaxed">
-                We place travel nurses and healthcare workers in furnished units near {c.name}-area medical centers. (Proximity only — no hospital affiliation.)
+                We place travel nurses and healthcare workers in furnished units near {c.name}-area medical centers. (Proximity only, no hospital affiliation.)
               </p>
             </Reveal>
             <div className="flex flex-wrap gap-3 justify-center">

@@ -6,7 +6,7 @@ import TiltCard from '@/components/TiltCard';
 const LOCATIONS = [
   {
     city: 'Phoenix',
-    // Phoenix is the canonical hub — no /apartments/phoenix spoke exists.
+    // Phoenix is the canonical hub, no /apartments/phoenix spoke exists.
     href: '/furnished-apartments-phoenix',
     description: 'Multiple units across the greater Phoenix area, close to major employers, hospitals, and the I-10 and I-17 corridors.',
   },
@@ -28,7 +28,7 @@ const LOCATIONS = [
   {
     city: 'Chandler',
     href: '/apartments/chandler',
-    description: 'Close to Intel, PayPal, and the Price Road Corridor — ideal for corporate and tech assignment workers.',
+    description: 'Close to Intel, PayPal, and the Price Road Corridor. Ideal for corporate and tech assignment workers.',
   },
 ] as const;
 
@@ -46,7 +46,7 @@ export default function Locations() {
           </h2>
           <p className="mt-5 text-stone-900 text-base leading-relaxed max-w-xl mx-auto">
             We maintain furnished units across five Phoenix metro communities.
-            New locations are added regularly — ask about current availability on your call.
+            New locations are added regularly. Ask about current availability on your call.
           </p>
         </Reveal>
 

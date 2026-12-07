@@ -10,7 +10,7 @@ export const SITE = {
   phoneHref: 'tel:+16232307020',
   email: 'properties@canyon-advisors.com',
   serviceArea: 'Phoenix Metro Area, AZ',
-  /** Google Doc — kept for internal/staff reference only. Do NOT link this publicly. */
+  /** Google Doc, kept for internal/staff reference only. Do NOT link this publicly. */
   inventoryDocUrl:
     'https://docs.google.com/document/d/1WzosuTy5dRP1OoL5GROj5aP8jsY132h6Vmd9cVLiccw/edit?pli=1&tab=t.0',
   /** Public live-inventory page (replaces the Google Doc for all public-facing CTAs). */
@@ -27,12 +27,12 @@ export const STATS = {
 } as const;
 
 /**
- * The real origin story — authentic, original content for trust copy + the
+ * The real origin story: authentic, original content for trust copy + the
  * traveling-nurse pages. Keep public phrasing professional.
  */
 export const BRAND_STORY = {
   short:
-    'Canyon Apartments started as an Airbnb operation in 2017. When the 2020 shutdown canceled our entire March–April season overnight, we pulled every listing and rebuilt around direct, flexible weekly and monthly rentals — so our residents get stability and we control the experience end to end.',
+    'Canyon Apartments started as an Airbnb operation in 2017. When the 2020 shutdown canceled our entire March–April season overnight, we pulled every listing and rebuilt around direct, flexible weekly and monthly rentals, so our residents get stability and we control the experience end to end.',
   travelNurseHook:
     'Traveling nurses were the heart of our business through 2020 and the reason we moved to direct furnished rentals. We know what a nurse on assignment needs: a real, move-in-ready apartment near the hospital, on terms that flex with the contract.',
 } as const;

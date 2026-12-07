@@ -2,7 +2,7 @@ import React from 'react';
 
 /**
  * Shared JSX layout for all opengraph-image.tsx route files.
- * Returned to ImageResponse (Satori) — use only supported CSS properties.
+ * Returned to ImageResponse (Satori), use only supported CSS properties.
  */
 export function OgCard({
   eyebrow,
@@ -92,7 +92,7 @@ export function OgCard({
         <span>{subtitle ?? 'From $495/wk  ·  Utilities Included  ·  No Credit Check'}</span>
       </div>
 
-      {/* Domain — bottom right */}
+      {/* Domain, bottom right */}
       <div
         style={{
           position: 'absolute',

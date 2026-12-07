@@ -63,7 +63,7 @@ export default async function LiveInventoryTeaser() {
                   ) : (
                     <div className="flex h-full items-center justify-center text-white/40 text-sm">Photos coming soon</div>
                   )}
-                  <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-iron-900/70 backdrop-blur border border-white/15 text-green-300 text-[11px] font-semibold px-2.5 py-1">
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-iron-900/70 border border-white/15 text-green-300 text-xs font-semibold px-2.5 py-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block animate-pulse" />
                     {u.status === 'available' ? 'Available Now' : 'Available Soon'}
                   </span>

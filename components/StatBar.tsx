@@ -4,7 +4,7 @@ import Reveal from '@/components/Reveal';
 /*
  * Real, defensible credibility numbers (per Jeff): Canyon started as an Airbnb
  * operation in 2017 with several thousand stays pre-COVID, then pivoted to the
- * corporate-housing model — ~4–5k bookings total. 4,000+ is deliberately
+ * corporate-housing model, ~4–5k bookings total. 4,000+ is deliberately
  * conservative. These also feed the trust signals + schema.
  */
 type Stat = { end: number; label: string; suffix?: string; prefix?: string };

@@ -1,7 +1,7 @@
 /**
  * Major Phoenix-metro hospitals, grouped by city, for the high-intent
  * traveling-nurse pages ("furnished housing near {hospital}"). Hospitals are
- * referenced as proximity context only — NOT as affiliations. Each spoke page
+ * referenced as proximity context only, NOT as affiliations. Each spoke page
  * can surface the hospitals tagged to its city (plus metro-wide majors).
  */
 export type Hospital = {
@@ -29,7 +29,7 @@ export const HOSPITALS: Hospital[] = [
   { name: 'Chandler Regional Medical Center', city: 'chandler' },
   // Tempe
   { name: 'Tempe St. Luke\'s Hospital', city: 'tempe' },
-  // (Scottsdale hospitals removed with the city on 2026-07-04 — restore when Scottsdale returns.)
+  // (Scottsdale hospitals removed with the city on 2026-07-04, restore when Scottsdale returns.)
 ];
 
 export const hospitalsForCity = (citySlug: string) =>

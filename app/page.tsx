@@ -10,8 +10,6 @@ import HowItWorks from '@/components/HowItWorks';
 import Locations from '@/components/Locations';
 import FAQ from '@/components/FAQ';
 import CTABanner from '@/components/CTABanner';
-import SectionDivider from '@/components/SectionDivider';
-import InventoryBanner from '@/components/InventoryBanner';
 import LiveInventoryTeaser from '@/components/LiveInventoryTeaser';
 
 // Revalidate every 5 minutes so the live-inventory teaser stays fresh.
@@ -24,22 +22,15 @@ export default function Home() {
       <StatBar />
       <TheDifference />
       <PricingBanner />
-      <InventoryBanner />
       <WhoWeHelp />
       <Marquee />
-      <Amenities />
-      {/* white → dark gallery */}
-      <SectionDivider fromClass="bg-white" toClass="text-iron-900" />
+      <Amenities />
       <PhotoCarousel />
       <LiveInventoryTeaser />
-      <HowItWorks />
-      {/* dark → light locations */}
-      <SectionDivider fromClass="bg-iron-800" toClass="text-stone-50" flip />
-      <Locations />
-      {/* light → dark FAQ */}
-      <SectionDivider fromClass="bg-stone-50" toClass="text-iron-800" />
+      <HowItWorks />
+      <Locations />
       <FAQ />
-      {/* FAQ and the CTA finale are both dark now — seamless run into the footer */}
+      {/* FAQ and the CTA finale are both dark now, so they run straight into the footer */}
       <CTABanner />
     </>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist, Geist_Mono, Oswald } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import SiteShell from '@/components/SiteShell';
@@ -7,13 +7,18 @@ import { REVIEWS } from '@/lib/reviews';
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 // A real Search Console token is a long alphanumeric string. A value beginning
-// with "G-" is a GA4 Measurement ID pasted into the wrong env var — ignore it so
+// with "G-" is a GA4 Measurement ID pasted into the wrong env var. Ignore it so
 // we never emit an invalid google-site-verification meta tag.
 const RAW_GSC = process.env.NEXT_PUBLIC_GSC_VERIFY;
 const GSC_VERIFY = RAW_GSC && !RAW_GSC.startsWith('G-') ? RAW_GSC : undefined;
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
+const oswald = Oswald({ variable: '--font-oswald', weight: ['400', '500', '600', '700'], subsets: ['latin'], display: 'swap' });
+
+// Reveal hidden states only apply under .js. If SiteFx (public pages) has not
+// started after 5 s (script error, blocked chunk), drop the class so nothing stays hidden.
+const JS_FLAG = "document.documentElement.classList.add('js');setTimeout(function(){if(!document.documentElement.dataset.fx)document.documentElement.classList.remove('js')},5000)";
 
 /* ─── Structured Data ──────────────────────────────────────────────────── */
 
@@ -152,7 +157,7 @@ const jsonLd = {
           name: 'Do you really not run a credit check?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Correct — we do not run credit checks of any kind. No hard pull, no soft pull. Past evictions, bankruptcies, or low credit scores will not disqualify you. We look at your ability to pay the weekly or monthly rate going forward.',
+            text: 'Correct. We do not run credit checks of any kind. No hard pull, no soft pull. Past evictions, bankruptcies, or low credit scores will not disqualify you. We look at your ability to pay the weekly or monthly rate going forward.',
           },
         },
         {
@@ -160,7 +165,7 @@ const jsonLd = {
           name: 'How much does it cost and what is included?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Rates start at $495 per week for studio units. The rate includes the furnished apartment, all utilities (water, electric, gas), and parking. There are no hidden fees or add-ons — what we quote is what you pay.',
+            text: 'Rates start at $495 per week for studio units. The rate includes the furnished apartment, all utilities (water, electric, gas), and parking. There are no hidden fees or add-ons. What we quote is what you pay.',
           },
         },
         {
@@ -208,7 +213,7 @@ const jsonLd = {
           name: 'What areas of Phoenix do you serve?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'We currently have furnished apartments available in Phoenix, Tempe, Mesa, Gilbert, and Chandler. We are actively adding new locations — ask about upcoming availability when you call.',
+            text: 'We currently have furnished apartments available in Phoenix, Tempe, Mesa, Gilbert, and Chandler. We are actively adding new locations. Ask about upcoming availability when you call.',
           },
         },
       ],
@@ -236,7 +241,7 @@ export const metadata: Metadata = {
     template: '%s | Canyon Apartments',
   },
   description:
-    'Fully furnished weekly & monthly apartments in Phoenix, Tempe, Mesa, Gilbert, and Chandler — no credit check, no rental history required. Utilities included. Move in today. Starting at $495/week.',
+    'Fully furnished weekly & monthly apartments in Phoenix, Tempe, Mesa, Gilbert, and Chandler. No credit check, no rental history required. Utilities included. Move in today. Starting at $495/week.',
   keywords: [
     // High-intent primary
     'furnished apartments Phoenix no credit check',
@@ -278,13 +283,13 @@ export const metadata: Metadata = {
     siteName: 'Canyon Apartments',
     title: 'No Credit Check Furnished Apartments Phoenix | Canyon Apartments',
     description:
-      'Fully furnished apartments available week-to-week or month-to-month across the Phoenix metro. No credit check. Utilities included. Move in today — starting at $495/week.',
+      'Fully furnished apartments available week-to-week or month-to-month across the Phoenix metro. No credit check. Utilities included. Move in today. Starting at $495/week.',
     images: [
       {
         url: '/apt-01.webp',
         width: 1200,
         height: 630,
-        alt: 'Canyon Apartments — Fully Furnished Apartment Phoenix AZ',
+        alt: 'Canyon Apartments: Fully Furnished Apartment Phoenix AZ',
       },
     ],
   },
@@ -321,8 +326,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-US" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en-US" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${oswald.variable} h-full antialiased`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: JS_FLAG }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

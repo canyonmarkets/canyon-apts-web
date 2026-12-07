@@ -1,129 +1,82 @@
 import Link from 'next/link';
-import { MapPin } from 'lucide-react';
+import Image from 'next/image';
 import BookCallButton from '@/components/BookCallButton';
-import Reveal from '@/components/Reveal';
 import { HOUSING_TYPES } from '@/lib/housingTypes';
 import { SPOKE_CITIES } from '@/lib/cities';
 import { SITE } from '@/lib/site';
 
 const NAV_LINKS = [
   { label: 'How It Works', href: '/#how-it-works' },
-  { label: 'Who We Help',  href: '/#who-we-help' },
-  { label: 'Amenities',    href: '/#amenities' },
-  { label: 'Locations',    href: '/#locations' },
-  { label: 'FAQ',          href: '/#faq' },
+  { label: 'Who We Help', href: '/#who-we-help' },
+  { label: 'Amenities', href: '/#amenities' },
+  { label: 'Locations', href: '/#locations' },
+  { label: 'FAQ', href: '/#faq' },
 ] as const;
 
+/* Footer = the internal link mesh (housing types + cities) on every page. No phone number by design. */
 export default function Footer() {
   const year = new Date().getFullYear();
-
+  const link = 'inline-flex min-h-11 items-center text-base text-[#CBBFB0] hover:text-[#F6804A] transition-colors';
   return (
-    <footer className="relative bg-stone-900 border-t border-stone-700">
-      {/* Top accent glow */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-500/60 to-transparent" aria-hidden="true" />
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 py-14">
-        <Reveal className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-8 pb-10 border-b border-stone-700">
-
-          {/* Brand */}
-          <div className="col-span-2 md:col-span-4 lg:col-span-3 flex flex-col gap-4">
-            <span className="font-display font-bold text-xl tracking-normal uppercase text-gradient-animate">
-              Canyon Apartments
-            </span>
-            <p className="text-xs leading-relaxed text-stone-400 max-w-xs">
-              Fully furnished weekly and monthly rentals across the Phoenix metro.
-              No credit check. Utilities included. Move in this week.
+    <footer className="relative overflow-hidden">
+      <div className="section-rule" />
+      <div className="mx-auto max-w-7xl px-6 lg:px-10 pt-14 pb-10">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-x-8 gap-y-10 pb-10 border-b border-white/[0.08]">
+          <div className="col-span-2 md:col-span-4 lg:col-span-4 flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <Image src="/Canyon_Logo-removebg-preview.png" alt="" width={612} height={408} className="h-10 w-auto" />
+              <span className="wordmark text-base">Canyon Apartments</span>
+            </div>
+            <p className="text-base leading-relaxed text-[#CBBFB0] max-w-sm">
+              Fully furnished weekly and monthly rentals across the Phoenix metro. No credit check. Utilities included.
             </p>
-          </div>
-
-          {/* Housing Types */}
-          <div className="lg:col-span-2">
-            <p className="text-xs font-mono tracking-[0.2em] uppercase text-stone-500 mb-4">Housing Types</p>
-            <ul className="flex flex-col gap-2.5">
-              {HOUSING_TYPES.map((t) => (
-                <li key={t.slug}>
-                  <Link href={t.phoenixHub} className="nav-link inline-block text-sm text-stone-400 hover:text-brand-400 transition-colors duration-200">
-                    {t.shortName}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Cities */}
-          <div className="lg:col-span-2">
-            <p className="text-xs font-mono tracking-[0.2em] uppercase text-stone-500 mb-4">Cities</p>
-            <ul className="flex flex-col gap-2.5">
-              {SPOKE_CITIES.map((c) => (
-                <li key={c.slug}>
-                  <Link href={`/apartments/${c.slug}`} className="nav-link inline-flex items-center gap-1.5 text-sm text-stone-400 hover:text-brand-400 transition-colors duration-200">
-                    {c.name}
-                    {c.comingSoon && (
-                      <span className="text-[10px] font-mono text-brand-600 uppercase tracking-wide">Soon</span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Navigation */}
-          <div className="lg:col-span-2">
-            <p className="text-xs font-mono tracking-[0.2em] uppercase text-stone-500 mb-4">Navigate</p>
-            <ul className="flex flex-col gap-2.5">
-              {NAV_LINKS.map(({ label, href }) => (
-                <li key={href}>
-                  <a href={href} className="nav-link inline-block text-sm text-stone-400 hover:text-brand-400 transition-colors duration-200">
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Quick Links */}
-          <div className="lg:col-span-2">
-            <p className="text-xs font-mono tracking-[0.2em] uppercase text-stone-500 mb-4">Quick Links</p>
-            <ul className="flex flex-col gap-2.5">
-              <li>
-                <BookCallButton
-                  label="Book a 15-Min Call"
-                  className="text-sm text-stone-400 hover:text-brand-400 transition-colors duration-200 text-left"
-                />
-              </li>
-              <li>
-                <Link href="/guides" className="nav-link inline-block text-sm text-stone-400 hover:text-brand-400 transition-colors duration-200">
-                  Housing Guides
-                </Link>
-              </li>
-              <li>
-                <a href={SITE.availabilityPath}
-                  className="nav-link inline-block text-sm text-stone-400 hover:text-brand-400 transition-colors duration-200">
-                  View Inventory & Rates
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div className="lg:col-span-1">
-            <p className="text-xs font-mono tracking-[0.2em] uppercase text-stone-500 mb-4">Contact</p>
-            <div className="flex flex-col gap-3">
-              <span className="inline-flex items-center gap-2 text-sm text-stone-400">
-                <MapPin size={14} strokeWidth={1.5} />
-                Phoenix Metro Area, AZ
-              </span>
-              <p className="text-xs text-stone-500 leading-relaxed max-w-xs">
-                All inquiries handled through our appointment booking process. Please use the Book a Call button above.
-              </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <BookCallButton label="Book a 15-Min Call" className="btn-glass btn-sm" />
+              <Link href={SITE.availabilityPath} className="btn-glass btn-sm">Available Now</Link>
             </div>
           </div>
 
-        </Reveal>
+          <div className="lg:col-span-3">
+            <p className="label mb-2">Housing Types</p>
+            <ul className="flex flex-col">
+              {HOUSING_TYPES.map((t) => (
+                <li key={t.slug}><Link href={t.phoenixHub} className={link}>{t.shortName}</Link></li>
+              ))}
+            </ul>
+          </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-stone-600">&copy; {year} Canyon Apartments. All rights reserved.</p>
-          <p className="text-xs text-stone-700 font-mono tracking-wide">Phoenix Metro Furnished Rentals</p>
+          <div className="lg:col-span-2">
+            <p className="label mb-2">Cities</p>
+            <ul className="flex flex-col">
+              {SPOKE_CITIES.map((c) => (
+                <li key={c.slug}>
+                  <Link href={`/apartments/${c.slug}`} className={`${link} gap-2`}>
+                    {c.name}
+                    {c.comingSoon && <span className="pill-tag py-0.5 text-xs">Soon</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <p className="label mb-2">Navigate</p>
+            <ul className="flex flex-col">
+              {NAV_LINKS.map(({ label, href }) => (
+                <li key={href}><a href={href} className={link}>{label}</a></li>
+              ))}
+              <li><Link href="/guides" className={link}>Housing Guides</Link></li>
+            </ul>
+          </div>
         </div>
+
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          <p className="text-sm text-[#B9AD9D]">&copy; {year} Canyon Apartments. All rights reserved.</p>
+          <p className="label">{SITE.serviceArea} · Booking by appointment</p>
+        </div>
+      </div>
+      <div aria-hidden="true" className="ghost-word text-center -mb-[0.12em] select-none" style={{ fontSize: 'min(5.6vw, 8rem)' }}>
+        Canyon Apartments
       </div>
     </footer>
   );

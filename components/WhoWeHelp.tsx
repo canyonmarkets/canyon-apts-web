@@ -8,42 +8,42 @@ const SEGMENTS = [
     icon: Stethoscope,
     label: 'Healthcare & Travel Workers',
     headline: 'Housing That Moves With Your Assignment',
-    body: 'Traveling nurses, contract workers, and healthcare professionals need flexible housing that matches their assignment length — not a 12-month lease. Our weekly and monthly options fit your schedule perfectly, and we can have you set up before your first shift.',
+    body: 'Traveling nurses, contract workers, and healthcare professionals need flexible housing that matches their assignment length, not a 12-month lease. Our weekly and monthly options fit your schedule perfectly, and we can have you set up before your first shift.',
     tags: ['Traveling Nurses', 'Contract Employees', 'Assignment-Length Stays'],
   },
   {
     icon: CreditCard,
     label: 'Credit Challenges Welcome',
     headline: 'Bad Credit or Evictions? No Problem.',
-    body: 'We never run your credit or check your rental history. Past evictions, low credit scores, bankruptcies — none of it matters here. What matters is that you have a safe, comfortable place to live. We provide that, period.',
+    body: 'We never run your credit or check your rental history. Past evictions, low credit scores, bankruptcies: none of it matters here. What matters is that you have a safe, comfortable place to live. We provide that, period.',
     tags: ['No Credit Check', 'Evictions OK', 'Fresh Start Welcome'],
   },
   {
     icon: Truck,
     label: 'Relocating Families & Individuals',
     headline: 'A Comfortable Base While You Get Settled',
-    body: 'Moving to Phoenix? Finding a permanent home takes time. Our fully furnished apartments give you a comfortable, fully equipped place to stay while you house-hunt, sort out your new job, and get your bearings — with no pressure and no long-term commitment.',
+    body: 'Moving to Phoenix? Finding a permanent home takes time. Our fully furnished apartments give you a comfortable, fully equipped place to stay while you house-hunt, sort out your new job, and get your bearings, with no pressure and no long-term commitment.',
     tags: ['Relocation Stays', 'Fully Furnished', 'Flexible Length'],
   },
   {
     icon: Briefcase,
     label: 'Non-Traditional Backgrounds',
     headline: 'We Work With Your Situation',
-    body: 'Self-employed, cash income, gig workers, non-traditional employment history — the standard rental process often leaves these applicants out. We look at your ability to pay, not your paperwork. Non-violent felony records are considered on a case-by-case basis.',
+    body: 'Self-employed, cash income, gig workers, non-traditional employment history. The standard rental process often leaves these applicants out. We look at your ability to pay, not your paperwork. Non-violent felony records are considered on a case-by-case basis.',
     tags: ['Self-Employed', 'Cash Income OK', 'Flexible Eligibility'],
   },
   {
     icon: Clock,
     label: 'Short-Term & Flexible Stays',
     headline: 'Stay a Week. Stay Six Months. Your Call.',
-    body: 'Remodeling your house, going through a divorce, here for a project, or just need a break from your living situation? Our flexible weekly and monthly leases mean you stay exactly as long as you need — nothing more, nothing less.',
+    body: 'Remodeling your house, going through a divorce, here for a project, or just need a break from your living situation? Our flexible weekly and monthly leases mean you stay exactly as long as you need. Nothing more, nothing less.',
     tags: ['Week-to-Week', 'Month-to-Month', 'No Long Leases'],
   },
   {
     icon: Scale,
     label: 'Non-Violent Criminal Records',
     headline: 'A Record Does Not Have to Define Your Housing.',
-    body: 'We work with many residents who have non-violent felonies or misdemeanors on their record and have been turned away by traditional landlords. We evaluate each situation individually and give people a fair chance. The only records we cannot work with are violent crimes and sexual offenses — everything else is worth a conversation.',
+    body: 'We work with many residents who have non-violent felonies or misdemeanors on their record and have been turned away by traditional landlords. We evaluate each situation individually and give people a fair chance. The only records we cannot work with are violent crimes and sexual offenses. Everything else is worth a conversation.',
     tags: ['Non-Violent Felonies Considered', 'Case-by-Case Basis', 'Fresh Start Welcome'],
   },
 ] as const;
@@ -74,7 +74,7 @@ export default function WhoWeHelp() {
               <TiltCard max={4}
                 className="group h-full flex flex-col gap-6 rounded-2xl border border-iron-200 bg-white p-8 hover:border-brand-400 hover:shadow-lg hover:shadow-brand-500/5 transition-colors duration-300">
                 <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-600 text-white group-hover:bg-brand-700 group-hover:scale-110 group-hover:-rotate-6 transition-all duration-300">
+                <div className="glass-icon h-14 w-14">
                   <Icon size={28} strokeWidth={1.5} />
                 </div>
                 <p className="font-mono text-xs tracking-[0.2em] uppercase text-brand-600 font-semibold">

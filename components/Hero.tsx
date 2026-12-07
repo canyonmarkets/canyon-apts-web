@@ -67,7 +67,7 @@ export default function Hero() {
 
           <h1 className="hero-rise font-display font-bold text-[1.6rem] sm:text-6xl lg:text-7xl uppercase tracking-normal sm:tracking-wide text-white leading-tight sm:leading-none mb-6 sm:mb-8" style={{ animationDelay: '0.25s' }}>
             Furnished Apartments<br />
-            <span className="text-gradient-animate">No Credit Check</span><br />
+            <span className="text-[#F0824C]">No Credit Check</span><br />
             Required
           </h1>
 
@@ -84,17 +84,17 @@ export default function Hero() {
           <div className="hero-rise flex flex-col sm:flex-row gap-4" style={{ animationDelay: '0.6s' }}>
             <BookCallButton
               label="Book a Free 15-Min Call"
-              className="btn-pulse shimmer-sweep relative overflow-hidden inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-8 py-4 text-base font-semibold text-white uppercase tracking-wide shadow-[0_8px_28px_rgba(201,75,12,0.35)] hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(201,75,12,0.55)] active:scale-[0.97] active:translate-y-0 transition-all duration-200"
+              className="btn-lens min-h-[52px] px-8 text-base"
             />
             <a href={SITE.availabilityPath}
-              className="btn-shine inline-flex items-center justify-center rounded-xl border-2 border-white/30 bg-white/5 backdrop-blur-sm px-8 py-4 text-base font-semibold text-white uppercase tracking-wide hover:border-brand-400/70 hover:bg-white/10 hover:-translate-y-1 hover:shadow-lg active:scale-[0.97] active:translate-y-0 transition-all duration-200">
+              className="btn-glass min-h-[52px] px-8 text-base">
               View Inventory & Rates
             </a>
           </div>
 
           <div className="hero-rise mt-8 flex flex-wrap gap-2" style={{ animationDelay: '0.75s' }}>
             {[['4,000+', 'guests hosted'], ['Since 2017', ''], ['No credit check', ''], ['Keys this week', '']].map(([b, rest]) => (
-              <span key={b} className="rounded-full bg-white/5 backdrop-blur-md border border-white/15 px-4 py-1.5 text-[12px] font-semibold text-white">
+              <span key={b} className="pill-tag text-sm text-white">
                 <b className="text-brand-200">{b}</b>{rest ? ` ${rest}` : ''}
               </span>
             ))}
@@ -109,7 +109,7 @@ export default function Hero() {
         aria-label="Scroll to learn more"
         className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 hidden sm:flex flex-col items-center gap-1 text-white/70 hover:text-brand-500 transition-colors duration-200"
       >
-        <span className="font-mono text-[0.65rem] tracking-[0.3em] uppercase">Scroll</span>
+        <span className="font-mono text-xs tracking-[0.3em] uppercase">Scroll</span>
         <ChevronDown size={22} strokeWidth={2} className="float-bob" />
       </a>
     </section>

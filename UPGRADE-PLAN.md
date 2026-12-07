@@ -26,15 +26,15 @@ What must survive: every URL and the SEO mesh, the funnel (no phone number in th
 
 ### Rule breaks and bugs (fixed in Phase 1 regardless)
 
-- [ ] **Live blur on persistent things:** 9 `backdrop-blur` uses on public components (hero chips, hero secondary button, navbar and others). All go, except the phone menu sheet.
-- [ ] **Looping box-shadow:** `.btn-pulse` animates `box-shadow` forever. Loops may only move or fade.
-- [ ] **`.reveal` hidden state isn't gated behind `.js`:** with JS off, every revealed section stays invisible. Also `will-change` stays on forever (it already broke a modal once, see the booking memory).
-- [ ] **Em dashes:** about 220 lines in public code and metadata (homepage description, all 7 guides, city hubs, `available-now` title, schema FAQ answers).
-- [ ] **Text under 12px:** 7 spots (`text-[10px]`, `text-[11px]`, `0.65rem` scroll label).
-- [ ] **`public/` cleanup:** starter files (`next.svg`, `vercel.svg`, `globe.svg`, `file.svg`, `window.svg`), 26 leftover GoDaddy exports named `rs=w_1160,...webp` and `download.webp` (grep first, delete if unused), duplicate unit photos (23 and 24 are byte-identical; 05/06, 07/08 and 19/20 look the same but differ in bytes, so compare by eye before cutting), and `apt-01.webp` is only 300x225 but it's the site's main OG and schema image.
-- [ ] **Stale docs:** `README.md` "Going live (not done yet)" is wrong since today; `CLAUDE.md` has the old path, the "magic link" staff login, "DO NOT push the booking system" and the stale LOCATION note.
-- [ ] **Typo:** `lib/guides.ts:219` "calling Cox or Cox or T-Mobile".
-- [ ] **City hub H1** renders "Furnished Apartments in Tempe , AZ" (stray space before the comma, the Turbopack JSX-space bug). Scan every rendered page for glued or split words.
+- [x] **Live blur on persistent things:** 9 `backdrop-blur` uses on public components (hero chips, hero secondary button, navbar and others). All go, except the phone menu sheet.
+- [x] **Looping box-shadow:** `.btn-pulse` animates `box-shadow` forever. Loops may only move or fade.
+- [x] **`.reveal` hidden state isn't gated behind `.js`:** with JS off, every revealed section stays invisible. Also `will-change` stays on forever (it already broke a modal once, see the booking memory).
+- [x] **Em dashes:** about 220 lines in public code and metadata (homepage description, all 7 guides, city hubs, `available-now` title, schema FAQ answers).
+- [x] **Text under 12px:** 7 spots (`text-[10px]`, `text-[11px]`, `0.65rem` scroll label).
+- [ ] **`public/` cleanup:** starter files (`next.svg`, `vercel.svg`, `globe.svg`, `file.svg`, `window.svg`), 26 leftover GoDaddy exports named `rs=w_1160,...webp` and `download.webp` (grep first, delete if unused), duplicate unit photos (23 and 24 are byte-identical; 05/06, 07/08 and 19/20 look the same but differ in bytes, so compare by eye before cutting), and `apt-01.webp` is only 300x225 but it's the site's main OG and schema image.  *Moved to Phase 7 (needs a by-eye photo compare).*
+- [ ] **Stale docs:** `README.md` "Going live (not done yet)" is wrong since today; `CLAUDE.md` has the old path, the "magic link" staff login, "DO NOT push the booking system" and the stale LOCATION note.  *Moved to Phase 7, with the README pass.*
+- [x] **Typo:** `lib/guides.ts:219` "calling Cox or Cox or T-Mobile".
+- [x] **City hub H1** renders "Furnished Apartments in Tempe , AZ" (stray space before the comma, the Turbopack JSX-space bug). Scan every rendered page for glued or split words.
 
 ---
 
@@ -165,14 +165,14 @@ Same tokens and rules as Markets (`canyon-markets-web/app/globals.css` is the wo
 - [x] Smoke test before touching anything (Dec 6: /, /available-now, /book, /staff/login, /leads, /sign/x, spoke, hub, guides, /api/book/availability all 200; /staff 307 to login): `/book` loads the screen, `/available-now` lists inventory, `/staff/login` loads. Repeat after every phase.
 
 ### Phase 1. Foundation (public shell only)
-- [ ] `.cg-site` on `SiteShell`'s public branch; tokens remapped under it; bands, wave dividers and blobs removed; fixed glow field.
-- [ ] Glass primitives in `@layer components`: `.glass`, `.btn-lens`, `.btn-glass`, `.pill-tag`, `.glass-input`. No blur.
-- [ ] Section rhythm: space, a fading hairline and a ghost section number (**type as graphic**). Shared `SectionHeader` so openings don't all look the same.
-- [ ] Navbar: transparent over the hero, dark glass pill bar once scrolled, **scroll spy** with a sliding ember lens, one "Book a call" lens pill. Phone sheet keeps its blur. Sticky mobile CTA (`PageChrome`) restyled as a glass bar.
-- [ ] Oswald on card titles, stats, buttons; body 16px.
-- [ ] Reveal v2 (`.js` gate, one IntersectionObserver).
-- [ ] Every bug in section 1. Em dashes out of copy and metadata (no other title or description changes yet).
-- [ ] Build and lint clean, booking and staff smoke test. Commit "Glass foundation". **Stop and show Jeff.**
+- [x] `.cg-site` on `SiteShell`'s public branch; tokens remapped under it; bands, wave dividers and blobs removed; fixed glow field.
+- [x] Glass primitives in `@layer components`: `.glass`, `.btn-lens`, `.btn-glass`, `.pill-tag`, `.glass-input`. No blur.  *Done except `.glass-input`, which comes with the /book restyle in Phase 6.*
+- [ ] Section rhythm: space, a fading hairline and a ghost section number (**type as graphic**). Shared `SectionHeader` so openings don't all look the same.  *Moved to Phase 3: the hairline (`.section-rule`) and ghost-number classes exist; the shared `SectionHeader` gets built with the sections.*
+- [x] Navbar: transparent over the hero, dark glass pill bar once scrolled, **scroll spy** with a sliding ember lens, one "Book a call" lens pill. Phone sheet keeps its blur. Sticky mobile CTA (`PageChrome`) restyled as a glass bar.
+- [x] Oswald on card titles, stats, buttons; body 16px.
+- [x] Reveal v2 (`.js` gate, one IntersectionObserver).
+- [x] Every bug in section 1. Em dashes out of copy and metadata (no other title or description changes yet).  *Done Dec 6 except the `public/` cleanup and stale docs, now in Phase 7. The Tempe H1 already renders "Tempe, AZ" on this branch.*
+- [x] Build and lint clean, booking and staff smoke test. *(Dec 6: build passes; lint has 17 older `react-hooks` errors, all in staff, booking, leads and PhotoCarousel code this phase did not change; tsc clean; overflow scan clean at 2560/1920/1440/768/390 on 6 pages; nothing under 12px; carousel dots now 44px tall; all routes 200, /staff 307.)* Commit "Glass foundation". **Stop and show Jeff.**
 
 ### Phase 2. The hero
 - [ ] New media per decision 2 (poster first, WebP LCP image, loop under 2 MB, desktop only; phones get the poster).

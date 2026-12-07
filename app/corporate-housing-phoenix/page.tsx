@@ -31,7 +31,7 @@ export default function CorporateHousingPage() {
           </h1>
           <p className="text-stone-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-10">
             Canyon Apartments provides furnished corporate housing across the Phoenix metro for relocating employees,
-            extended business assignments, and project-based stays. Monthly rates from $1,980 — utilities, furniture,
+            extended business assignments, and project-based stays. Monthly rates from $1,980. Utilities, furniture,
             and parking all included. No long-term leases required.
           </p>
           <HeroCTAButtons />
@@ -45,13 +45,13 @@ export default function CorporateHousingPage() {
           </h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              'Month-to-month terms — no 12-month commitment',
-              'Fully furnished — employee arrives to a move-in ready home',
-              'All utilities included — predictable single monthly cost',
+              'Month-to-month terms, no 12-month commitment',
+              'Fully furnished: employee arrives to a move-in ready home',
+              'All utilities included: predictable single monthly cost',
               'Locations across Phoenix, Tempe, Chandler, Mesa, and Gilbert',
-              'Fast setup — often available within 48 hours of request',
+              'Fast setup: often available within 48 hours of request',
               'No credit check required for employee placement',
-              'Flexible early termination — no penalties if the project ends early',
+              'Flexible early termination: no penalties if the project ends early',
               'Direct invoicing available for corporate accounts',
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
@@ -71,7 +71,7 @@ export default function CorporateHousingPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               { title: 'Employee Relocation', body: 'Your company is relocating an employee to Phoenix. They need a furnished apartment immediately while house-hunting.' },
-              { title: 'Project-Based Assignment', body: 'A team member is on a 60 to 90 day project in the Phoenix market. Hotel costs add up fast — a furnished apartment is smarter.' },
+              { title: 'Project-Based Assignment', body: 'A team member is on a 60 to 90 day project in the Phoenix market. Hotel costs add up fast. A furnished apartment is smarter.' },
               { title: 'Executive Extended Stay', body: 'Senior leadership needs furnished housing in North Phoenix or the East Valley for a quarter or longer.' },
               { title: 'Training or Onboarding', body: 'New hires coming through Phoenix for an extended onboarding program need comfortable, professional housing.' },
               { title: 'Consultant Placements', body: 'Consultants on multi-month engagements need a real apartment, not a hotel.' },

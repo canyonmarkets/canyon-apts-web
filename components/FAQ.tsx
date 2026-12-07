@@ -7,11 +7,11 @@ import Reveal from '@/components/Reveal';
 const FAQS = [
   {
     q: 'Do you really not run a credit check?',
-    a: 'Correct — we do not run credit checks of any kind. No hard pull, no soft pull. Past evictions, bankruptcies, or low credit scores will not disqualify you. We look at your ability to pay the weekly or monthly rate going forward.',
+    a: 'Correct. We do not run credit checks of any kind. No hard pull, no soft pull. Past evictions, bankruptcies, or low credit scores will not disqualify you. We look at your ability to pay the weekly or monthly rate going forward.',
   },
   {
     q: 'How much does it cost? What is included?',
-    a: 'Rates start at $495 per week for studio units. The rate includes the furnished apartment, all utilities (water, electric, gas), and parking. There are no hidden fees or add-ons — what we quote is what you pay.',
+    a: 'Rates start at $495 per week for studio units. The rate includes the furnished apartment, all utilities (water, electric, gas), and parking. There are no hidden fees or add-ons. What we quote is what you pay.',
   },
   {
     q: 'How long can I stay?',
@@ -35,7 +35,7 @@ const FAQS = [
   },
   {
     q: 'What areas do you serve?',
-    a: 'We currently have units in Phoenix, Tempe, Mesa, Gilbert, and Chandler. We are actively adding new locations — ask about upcoming availability when you call.',
+    a: 'We currently have units in Phoenix, Tempe, Mesa, Gilbert, and Chandler. We are actively adding new locations. Ask about upcoming availability when you call.',
   },
 ] as const;
 

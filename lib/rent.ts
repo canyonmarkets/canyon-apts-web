@@ -18,9 +18,14 @@ export function mondayOf(d: Date): string {
   return m.toISOString().slice(0, 10);
 }
 
-/** This week's Monday (Phoenix time), YYYY-MM-DD. */
+/** The rent week staff are collecting now (Phoenix time), keyed by its Monday.
+ *  Flips to the coming week at midnight Saturday, so weekend payments land on
+ *  the Monday they're paying for. */
 export function currentMonday(): string {
-  return mondayOf(phxNow());
+  const now = phxNow();
+  const dow = now.getUTCDay(); // Sun=0 … Sat=6
+  if (dow === 6 || dow === 0) return shiftMonday(mondayOf(now), 1);
+  return mondayOf(now);
 }
 
 /** Monday N weeks away from the given Monday. */
@@ -55,10 +60,11 @@ export function fmtWeekLong(monday: string): string {
  */
 export function weekPhase(monday: string): 'future' | 'before_due' | 'late_window' | 'buffer_night' | 'past_due' | 'past' {
   const now = phxNow();
-  const nowMonday = mondayOf(now);
+  const nowMonday = currentMonday();
   if (monday > nowMonday) return 'future';
   if (monday < nowMonday) return 'past';
   const dow = now.getUTCDay();
+  if (dow === 6 || dow === 0) return 'before_due'; // the weekend ahead of Monday's due time
   const hour = now.getUTCHours();
   if (dow === 1) {
     if (hour < 10) return 'before_due';

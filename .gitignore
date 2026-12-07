@@ -51,3 +51,6 @@ Thumbs.db
 
 # temporary staff credentials — never commit
 STAFF-TEMP-PASSWORDS.txt
+
+# before/after screenshots for the glass upgrade
+/assets/

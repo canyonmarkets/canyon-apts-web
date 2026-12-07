@@ -13,15 +13,19 @@ The public site, the booking system and the staff back office (`/staff`) in one 
 - **Rate changes are scheduled.** Changing a weekly rate means picking the week it starts, defaulting to the first Monday at least 14 days out. Every change is kept in `tenancies.rate_changes` (jsonb, added by `supabase/rate-changes-migration.sql`). `lib/rate.ts` works out the rate for any week, so past weeks on the Rent board stay right. `lib/rate-sync.ts` moves `weekly_rate` over when the week arrives; that happens when someone opens the Rent board, the Tenants list or a tenant's page.
 - **Waitlist notify fix:** `app/api/waitlist/blast` now reads city and bedrooms from the waitlist row, with the lead's fields as a fallback. It used to match nobody.
 
-## Going live (not done yet)
+- **Rent week flips at midnight Saturday** (Phoenix). `currentMonday()` in `lib/rent.ts` returns the coming Monday on Sat/Sun, so weekend payments land on the week they pay for.
+- **Our Leases** (`/staff/leases`): Canyon's lease with each complex (`property_leases`: renewal, base rent, total with fees, our move-in, due day) and every dollar paid out per unit (`property_expenses`: rent / utility / other, by month). A utility bill entered with the tenant's allowance opens a `utility_charges` overage on the active tenancy; deleting the bill removes that overage unless it was collected. Tables: `supabase/property-leases-migration.sql`. Prefill: `scripts/seed-property-leases.mjs <xlsx>` (renewal dates from the sheet's Tenants tab; the 2022 rent goes in notes only).
+- **Balance Sheet** (`/staff/books`): money in (`tenant_payments`, by the week it paid for; deposits held out) vs money out (`property_expenses`). Reads page through 1,000-row PostgREST pages.
+- **Staff alerts** (new booking, follow-up, signed agreement) go to `staffNotifyTo()` in `lib/email/send.ts`: the comma list in `STAFF_NOTIFY_EMAIL`, now properties@ and management@. Drop properties@ when Emily takes over.
+- **Waitlist** needs city and bedrooms (both API routes refuse without them). The staff page reads them from the waitlist row.
+- **iPhone:** `.cg-topbar` pads by `env(safe-area-inset-top)` and the tab bar by the bottom inset (`app/globals.css`), since the app draws under the status bar.
 
-All of this is on the `booking-system` branch; `main` is still the Calendly site.
-1. Put the env vars on Netlify.
-2. Point the Supabase Auth URL at canyon-apts.com.
-3. Restore `NEXT_PUBLIC_SITE_URL`.
-4. Merge `booking-system` into `main`.
+## Live (Dec 6 2026)
 
-Push alerts go to the last phone that subscribed, because everyone shares one staff identity.
+- canyon-apts.com is Netlify site `canyonapts` on the info@canyon-markets.com account. Netlify deploys `main`; push `booking-system` too so the two stay equal.
+- Env vars are set through the Netlify API with the CLI token (the web UI login kept landing on /signup-questions).
+- Push alerts are per phone (keyed by the push endpoint), so every installed phone gets them.
+- The unfinished Canyon Glass redesign is on branch `glass-upgrade`. Three of its commits reached `main` by accident and were backed out by `83803eb`; revert that commit when merging the redesign, or those changes stay out.
 
 ---
 

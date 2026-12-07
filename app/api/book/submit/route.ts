@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getOpenSlots } from '@/lib/availability';
 import { buildICS } from '@/lib/ics';
-import { sendEmail } from '@/lib/email/send';
+import { sendEmail, staffNotifyTo } from '@/lib/email/send';
 import { sendSMS } from '@/lib/sms';
 import { prospectConfirmationHTML, staffNewBookingHTML, errorAlertHTML } from '@/lib/email/templates';
 import { sendPushToStaff } from '@/lib/push';
@@ -136,7 +136,7 @@ export async function POST(req: Request) {
 
     // Send staff alert
     const staffResult = await sendEmail({
-      to: process.env.STAFF_NOTIFY_EMAIL || 'properties@canyon-advisors.com',
+      to: staffNotifyTo(),
       subject: `New Booking: ${name.trim()} — ${slotLabel}`,
       html: staffNewBookingHTML(
         { name, phone, email, party_size, desired_city, bedrooms: Number(bedrooms), move_in_date, pets, lead_source, heard_about },

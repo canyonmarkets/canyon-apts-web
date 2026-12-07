@@ -339,7 +339,7 @@ export default function BookFlow() {
   // ── Waitlist ───────────────────────────────────────────────────────────────
   const joinWaitlist = async (reason: string) => {
     setGatingPopup(null);
-    await fetch('/api/waitlist', {
+    const res = await fetch('/api/waitlist', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -347,7 +347,12 @@ export default function BookFlow() {
         desired_city: form.desired_city, bedrooms: Number(form.bedrooms),
         reason, lead_source: leadSource,
       }),
-    }).catch(() => {});
+    }).catch(() => null);
+    if (res && !res.ok) {
+      const d = await res.json().catch(() => ({}));
+      window.alert(d.error ?? 'Something went wrong. Please try again.');
+      return;
+    }
     router.push('/book/confirmed?waitlist=1');
   };
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { sendEmail } from '@/lib/email/send';
+import { sendEmail, staffNotifyTo } from '@/lib/email/send';
 import { tenantPlainHTML } from '@/lib/email/templates';
 import { renderAgreementPDF, type SignatureEntry, type AuditEvent } from '@/lib/agreement/pdf';
 
@@ -129,7 +129,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   // Tell staff
   try {
     await sendEmail({
-      to: process.env.STAFF_NOTIFY_EMAIL || 'properties@canyon-advisors.com',
+      to: staffNotifyTo(),
       subject: `✍️ Agreement signed by ${guest} — ${ag.data.address}`,
       html: tenantPlainHTML('Agreement Signed', `${guest} just signed the rental agreement for ${ag.data.address}.\n\n${allSigned ? 'All guests have now signed. ' : ''}The signed PDF is saved in the Documents vault and on the tenant's card.`),
       voice: 'management',

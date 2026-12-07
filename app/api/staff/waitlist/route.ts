@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/staff-auth';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { CITIES } from '@/lib/cities';
 
 export async function GET() {
   const { error } = await requireStaff();
@@ -28,6 +29,9 @@ export async function POST(req: Request) {
   const validReasons = ['city_unavailable', 'beds_unavailable', 'date_too_far'];
   if (!validReasons.includes(reason)) {
     return NextResponse.json({ error: 'Valid reason required' }, { status: 400 });
+  }
+  if (!CITIES.some(c => c.slug === desired_city) || !(Number(bedrooms) >= 1 && Number(bedrooms) <= 4)) {
+    return NextResponse.json({ error: 'City and bedrooms are required' }, { status: 400 });
   }
 
   const db = supabaseAdmin();

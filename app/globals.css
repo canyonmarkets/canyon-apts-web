@@ -447,6 +447,12 @@ body::after {
 .cg-staff input[type="checkbox"], .cg-staff input[type="radio"] { accent-color: #E85D20; }
 
 /* ── Shell chrome ── */
+/* Installed on an iPhone the app draws under the status bar (black-translucent +
+   viewport-fit=cover), so the top bar pads itself down past the clock/notch and
+   the tab bar clears the home indicator. Both are 0 on Android and desktop. */
+.cg-topbar { padding-top: env(safe-area-inset-top, 0px); }
+.safe-area-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.safe-area-bottom-offset { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 .cg-staff .cg-topbar {
   background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)), rgba(15,14,16,0.92);
   border-bottom: 1px solid rgba(255,255,255,0.10);

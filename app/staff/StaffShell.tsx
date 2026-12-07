@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Calendar, Building2, Users, Settings, BarChart2, PlayCircle, Search, X, Monitor, Smartphone, Phone, Contact, Banknote, FolderOpen, PieChart, LayoutGrid } from 'lucide-react';
+import { Home, Calendar, Building2, Users, Settings, BarChart2, PlayCircle, Search, X, Monitor, Smartphone, Phone, Contact, Banknote, FolderOpen, PieChart, LayoutGrid, KeyRound, Scale } from 'lucide-react';
 import { PIPELINE_LABELS, type PipelineStage } from '@/lib/booking';
 import { CITIES } from '@/lib/cities';
 import { installDemoMode, isDemoFrame } from '@/lib/howto/demo-mode';
@@ -25,6 +25,8 @@ const NAV_BOOKING = [
   { href: '/staff/waitlist',  label: 'Waitlist',  icon: Users },
 ];
 const MORE_MANAGER = [
+  { href: '/staff/leases',      label: 'Our Leases', icon: KeyRound },
+  { href: '/staff/books',       label: 'Balance',   icon: Scale },
   { href: '/staff/inventory',   label: 'Inventory', icon: Building2 },
   { href: '/staff/waitlist',    label: 'Waitlist',  icon: Users },
   { href: '/staff/availability',label: 'Schedule',  icon: Settings },
@@ -261,7 +263,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
 
       {/* Page content */}
       <main className="flex-1 overflow-y-auto overflow-x-hidden">
-        <div className={`${shell} mx-auto px-4 py-4 pb-24`}>
+        <div className={`${shell} mx-auto px-4 py-4 pb-[calc(6rem+env(safe-area-inset-bottom))]`}>
           {children}
         </div>
       </main>
@@ -270,7 +272,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
       {moreOpen && (
         <>
           <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setMoreOpen(false)} />
-          <div className="fixed bottom-[64px] left-0 right-0 z-50 px-3 pb-2">
+          <div className="fixed safe-area-bottom-offset left-0 right-0 z-50 px-3 pb-2">
             <div className={`${shell} mx-auto cg-pop rounded-2xl border border-white/15 p-2 grid grid-cols-4 gap-1`}>
               {moreItems.map(({ href, label, icon: Icon }) => {
                 const active = pathname.startsWith(href);

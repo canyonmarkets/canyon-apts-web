@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { staffNotifyTo } from '@/lib/email/send';
 
 export async function POST(req: Request) {
   const apiKey = process.env.RESEND_API_KEY;
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
     // NOTE: the `from` domain (canyon-advisors.com) must be verified in Resend
     // for delivery to work once RESEND_API_KEY is set.
     from: 'Canyon Apartments <noreply@canyon-advisors.com>',
-    to: 'properties@canyon-advisors.com',
+    to: staffNotifyTo(),
     subject: `New Follow-Up: ${name} — ${bedrooms}BR in ${city}`,
     text: lines,
   });

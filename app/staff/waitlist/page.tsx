@@ -6,7 +6,8 @@ import { CITIES } from '@/lib/cities';
 
 interface WaitlistEntry {
   id: string; reason: string; notified_at: string | null; created_at: string;
-  leads: { name: string; phone: string; email: string; desired_city: string; bedrooms: number };
+  desired_city: string | null; bedrooms: number | null;
+  leads: { name: string; phone: string; email: string; desired_city: string | null; bedrooms: number | null };
 }
 interface BlastUnit { id: string; title: string; city: string; bedrooms: number; weekly_price: number; }
 
@@ -17,6 +18,9 @@ const REASON_CONFIG = {
 };
 
 function cityName(slug: string) { return CITIES.find(c => c.slug === slug)?.name ?? slug; }
+// City + beds are saved on the waitlist row; older staff-added rows may only have them on the lead.
+const entryCity = (e: WaitlistEntry) => e.desired_city ?? e.leads?.desired_city ?? null;
+const entryBeds = (e: WaitlistEntry) => e.bedrooms ?? e.leads?.bedrooms ?? null;
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/Phoenix', month: 'short', day: 'numeric' });
 }
@@ -113,9 +117,17 @@ export default function WaitlistPage() {
     });
   };
 
+  const [bedsFilter, setBedsFilter] = useState<'all' | number>('all');
+  const [cityFilter, setCityFilter] = useState<'all' | string>('all');
+  const bedOptions = Array.from(new Set(waitlist.map(entryBeds).filter((b): b is number => b != null))).sort();
+  const cityOptions = Array.from(new Set(waitlist.map(entryCity).filter((c): c is string => !!c))).sort();
+  const shown = waitlist.filter(e =>
+    (bedsFilter === 'all' || entryBeds(e) === bedsFilter) &&
+    (cityFilter === 'all' || entryCity(e) === cityFilter));
+
   const groups = Object.entries(REASON_CONFIG).map(([key, config]) => ({
     key, config,
-    entries: waitlist.filter(e => e.reason === key),
+    entries: shown.filter(e => e.reason === key),
   }));
 
   const total = waitlist.filter(e => !e.notified_at).length;
@@ -234,6 +246,30 @@ export default function WaitlistPage() {
         </div>
       )}
 
+      {!loading && waitlist.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap gap-1.5">
+            {(['all', ...bedOptions] as ('all' | number)[]).map(b => (
+              <button key={String(b)} onClick={() => setBedsFilter(b)}
+                className={`rounded-full px-3 py-1.5 text-xs font-bold border transition-colors ${bedsFilter === b ? 'bg-brand-600 text-white border-brand-600' : 'border-iron-200 text-iron-700 hover:border-brand-300'}`}>
+                {b === 'all' ? 'All beds' : `${b} BR`}
+              </button>
+            ))}
+          </div>
+          {cityOptions.length > 1 && (
+            <div className="flex flex-wrap gap-1.5">
+              {(['all', ...cityOptions]).map(c => (
+                <button key={c} onClick={() => setCityFilter(c)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold border transition-colors ${cityFilter === c ? 'bg-brand-600 text-white border-brand-600' : 'border-iron-200 text-iron-700 hover:border-brand-300'}`}>
+                  {c === 'all' ? 'All cities' : cityName(c)}
+                </button>
+              ))}
+            </div>
+          )}
+          {shown.length === 0 && <p className="text-iron-800 text-sm">Nobody waiting for that combination.</p>}
+        </div>
+      )}
+
       {loading && <div className="space-y-2">{[1,2].map(i => <div key={i} className="bg-white rounded-2xl border border-iron-100 h-20 animate-pulse" />)}</div>}
 
       {!loading && waitlist.length === 0 && (
@@ -258,7 +294,9 @@ export default function WaitlistPage() {
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-iron-900 text-sm">{entry.leads.name}</p>
                       <p className="text-iron-800 text-xs mt-0.5">
-                        {entry.leads.bedrooms}BR · {cityName(entry.leads.desired_city)} · Added {fmtDate(entry.created_at)}
+                        {entryBeds(entry) != null && entryCity(entry)
+                          ? <><span className="font-semibold">{entryBeds(entry)} BR · {cityName(entryCity(entry)!)}</span> · Added {fmtDate(entry.created_at)}</>
+                          : <><span className="font-semibold text-red-600">Beds/city missing</span> · Added {fmtDate(entry.created_at)}</>}
                       </p>
                       {entry.notified_at && <p className="text-green-600 text-xs mt-0.5">Contacted {fmtDate(entry.notified_at)}</p>}
                     </div>

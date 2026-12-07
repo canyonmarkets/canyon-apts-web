@@ -1,5 +1,13 @@
 import { Resend } from 'resend';
 
+/** Who gets staff alerts (new bookings, follow-ups, signed agreements).
+ *  STAFF_NOTIFY_EMAIL can hold a comma-separated list. Both inboxes for now;
+ *  drop properties@ once Emily runs it all from management@. */
+export function staffNotifyTo(): string[] {
+  const raw = process.env.STAFF_NOTIFY_EMAIL || 'properties@canyon-advisors.com,management@canyon-advisors.com';
+  return raw.split(',').map(s => s.trim()).filter(Boolean);
+}
+
 export async function sendEmail(args: {
   to: string | string[];
   subject: string;

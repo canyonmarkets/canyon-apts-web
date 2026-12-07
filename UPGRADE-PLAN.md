@@ -158,11 +158,11 @@ Same tokens and rules as Markets (`canyon-markets-web/app/globals.css` is the wo
 ## 6. The work
 
 ### Phase 0. Baseline and safety
-- [ ] Branch `glass-upgrade` from `origin/main` (e618697; local `main` is stale at 09cc4d6, don't branch from it). Netlify only builds `main`.
-- [ ] Dev server: the one already running on port 3001 is this repo. Never `next build` while it runs (shared `.next`); use `NEXT_DIST_DIR`-style check builds or stop it first.
+- [x] Branch `glass-upgrade` from `origin/main` (e618697; local `main` is stale at 09cc4d6, don't branch from it). Netlify only builds `main`. Upstream deliberately unset so a bare `git push` can't land on main.
+- [x] Dev server: the one already running on port 3001 is this repo. Never `next build` while it runs (shared `.next`); use `NEXT_DIST_DIR`-style check builds or stop it first.
 - [ ] Read the Next 16 guides in `node_modules/next/dist/docs/` for fonts, images, metadata.
-- [ ] Before screenshots at 2560 and 390 into `assets/before/` (gitignored).
-- [ ] Smoke test before touching anything: `/book` loads the screen, `/available-now` lists inventory, `/staff/login` loads. Repeat after every phase.
+- [x] Before screenshots into `assets/before/` (gitignored): home at 2560 fold, 1440 and 390 full page; Tempe spoke 1440 and 390; available-now; one guide; /book. Taken with puppeteer-core + installed Chrome (scratchpad `shooter/shoot.mjs`; run with `MSYS_NO_PATHCONV=1` in Git Bash). Seen in the shots: /available-now already has an empty state ("Nothing is listed right now"), and its footer link columns rendered blank; check in Phase 1.
+- [x] Smoke test before touching anything (Dec 6: /, /available-now, /book, /staff/login, /leads, /sign/x, spoke, hub, guides, /api/book/availability all 200; /staff 307 to login): `/book` loads the screen, `/available-now` lists inventory, `/staff/login` loads. Repeat after every phase.
 
 ### Phase 1. Foundation (public shell only)
 - [ ] `.cg-site` on `SiteShell`'s public branch; tokens remapped under it; bands, wave dividers and blobs removed; fixed glow field.

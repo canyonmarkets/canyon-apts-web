@@ -71,7 +71,8 @@ export default function LeasesPage() {
   const rentPaid = rows.reduce((s, r) => s + Number(r.rent?.amount ?? 0), 0);
   const billsPaid = rows.reduce((s, r) => s + r.bills.reduce((t, e) => t + Number(e.amount), 0), 0);
   const paidCount = rows.filter(r => r.rent).length;
-  const renewingSoon = withLease.filter(r => r.lease!.renewal_date && daysUntil(r.lease!.renewal_date) <= 60);
+  const renewingSoon = withLease.filter(r => r.lease!.renewal_date && daysUntil(r.lease!.renewal_date) >= 0 && daysUntil(r.lease!.renewal_date) <= 60);
+  const renewalPassed = withLease.filter(r => r.lease!.renewal_date && daysUntil(r.lease!.renewal_date) < 0);
 
   const remove = async (e: Expense, what: string) => {
     if (!window.confirm(`Remove ${what}?`)) return;
@@ -121,6 +122,15 @@ export default function LeasesPage() {
           <p className="flex items-center gap-1.5 text-sm font-bold text-amber-700"><CalendarClock size={14} /> Renewing within 60 days</p>
           <p className="text-amber-600 text-xs mt-1">
             {renewingSoon.map(r => `${unitLabel(r.u)} (${fmtShort(r.lease!.renewal_date!)})`).join(' · ')}
+          </p>
+        </div>
+      )}
+
+      {renewalPassed.length > 0 && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
+          <p className="flex items-center gap-1.5 text-sm font-bold text-red-700"><CalendarClock size={14} /> Renewal date passed. Update it if we renewed.</p>
+          <p className="text-red-600 text-xs mt-1">
+            {renewalPassed.map(r => `${unitLabel(r.u)} (${fmtShort(r.lease!.renewal_date!)})`).join(' · ')}
           </p>
         </div>
       )}

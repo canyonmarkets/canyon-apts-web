@@ -113,7 +113,19 @@ export async function DELETE(req: Request) {
   if (error) return error;
   const { id } = await req.json();
   if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
-  const { error: err } = await supabaseAdmin().from('property_expenses').delete().eq('id', id);
+  const db = supabaseAdmin();
+  const { data: gone, error: err } = await db.from('property_expenses').delete().eq('id', id).select().maybeSingle();
   if (err) return NextResponse.json({ error: err.message }, { status: 500 });
+
+  // A utility bill may have opened an overage on the tenant. If nobody has collected it
+  // yet, it goes too; a collected one stays (the money really came in).
+  if (gone?.category === 'utility' && gone.unit_id) {
+    const { data: ts } = await db.from('tenancies').select('id').eq('unit_id', gone.unit_id);
+    const ids = (ts ?? []).map(t => t.id);
+    if (ids.length) {
+      await db.from('utility_charges').delete()
+        .in('tenancy_id', ids).eq('month', gone.month).eq('bill_amount', gone.amount).neq('status', 'collected');
+    }
+  }
   return NextResponse.json({ ok: true });
 }

@@ -7,6 +7,17 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 const isMonth = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-01$/.test(s);
 function nextMonth(m: string) { const d = new Date(m + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + 1); return d.toISOString().slice(0, 10); }
 
+// PostgREST hands back at most 1,000 rows per request, so page through.
+async function allRows<T>(q: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
+  let out: T[] = [];
+  for (let f = 0; ; f += 1000) {
+    const { data, error } = await q(f, f + 999);
+    if (error) return { data: null, error };
+    out = out.concat(data ?? []);
+    if (!data || data.length < 1000) return { data: out, error: null };
+  }
+}
+
 type Pay = { id: string; type: string; amount: number; week_due: string | null; paid_at: string; tenancies: { unit_id: string | null } | null };
 
 export async function GET(req: Request) {
@@ -21,9 +32,9 @@ export async function GET(req: Request) {
   const sel = 'id, type, amount, week_due, paid_at, tenancies(unit_id)';
   // Phoenix month boundaries are 07:00 UTC.
   const [byWeek, byDay, expenses, units] = await Promise.all([
-    db.from('tenant_payments').select(sel).gte('week_due', from).lt('week_due', end).limit(20000),
-    db.from('tenant_payments').select(sel).is('week_due', null).gte('paid_at', from + 'T07:00:00Z').lt('paid_at', end + 'T07:00:00Z').limit(20000),
-    db.from('property_expenses').select('id, unit_id, month, category, label, amount').gte('month', from).lt('month', end).limit(20000),
+    allRows((a, b) => db.from('tenant_payments').select(sel).gte('week_due', from).lt('week_due', end).order('id').range(a, b)),
+    allRows((a, b) => db.from('tenant_payments').select(sel).is('week_due', null).gte('paid_at', from + 'T07:00:00Z').lt('paid_at', end + 'T07:00:00Z').order('id').range(a, b)),
+    allRows((a, b) => db.from('property_expenses').select('id, unit_id, month, category, label, amount').gte('month', from).lt('month', end).order('id').range(a, b)),
     db.from('units').select('id, title, complex_name, unit_number').order('sort_order'),
   ]);
   const err = byWeek.error ?? byDay.error ?? units.error;

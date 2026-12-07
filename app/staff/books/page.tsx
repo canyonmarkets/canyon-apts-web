@@ -38,7 +38,7 @@ const EXPENSE_LINES: { key: Expense['category']; label: string }[] = [
 export default function BooksPage() {
   const now = thisMonth();
   const first = shiftMonth(now, -11);
-  const [range, setRange] = useState<RangeKey>('month');
+  const [range, setRange] = useState<RangeKey>('3m');
   const [income, setIncome] = useState<Income[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);

@@ -13,8 +13,14 @@ export function shiftMonth(m: string, n: number) {
 }
 export const fmtMonth = (m: string) => new Date(m + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const fmtMonthShort = (m: string) => new Date(m + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
-export const money = (n: number | null | undefined) =>
-  n == null ? '—' : (n < 0 ? '-$' : '$') + Math.abs(Number(n)).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+/** $1,452.50 for cents, $1,381 for whole dollars. */
+export function money(n: number | null | undefined) {
+  if (n == null) return '—';
+  const v = Math.round(Number(n) * 100) / 100;
+  const opts = Number.isInteger(v) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', opts);
+}
 export const moneyRound = (n: number) => (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
 export const unitLabel = (u: Unit) => `${u.complex_name || u.title}${u.unit_number ? ' #' + u.unit_number : ''}`;
 

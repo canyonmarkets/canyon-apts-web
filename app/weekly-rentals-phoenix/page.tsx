@@ -19,7 +19,7 @@ const jsonLd = moneyPageJsonLd({
 });
 
 const USE_CASES = [
-  { title: 'Home Renovation', body: 'Your contractor said 3 weeks. It\'s been 6. Stay somewhere comfortable while the work gets done.' },
+  { title: 'Home Renovation', body: 'Your contractor said 3 weeks — it\'s been 6. Stay somewhere comfortable while the work gets done.' },
   { title: 'Job Relocation', body: 'Starting a new job in Phoenix but haven\'t found a permanent place yet. Bridge the gap without signing a lease.' },
   { title: 'Insurance Displacement', body: 'Your home had damage and insurance is covering temporary housing. We work with most insurance carriers.' },
   { title: 'Divorce or Separation', body: 'You need a fully furnished place fast with no long application process. Move in this week.' },
@@ -43,7 +43,7 @@ export default function WeeklyRentalsPage() {
           </h1>
           <p className="text-stone-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-10">
             Canyon Apartments rents fully furnished weekly apartments across Phoenix, Tempe, Mesa,
-            Gilbert, and Chandler. Starting at $495 per week. Utilities included, no credit check,
+            Gilbert, and Chandler. Starting at $495 per week — utilities included, no credit check,
             same-day move-in often available.
           </p>
           <HeroCTAButtons />
@@ -57,7 +57,7 @@ export default function WeeklyRentalsPage() {
             Who Weekly Rentals Are For
           </p>
           <h2 className="font-display font-bold text-2xl sm:text-4xl uppercase tracking-wide text-stone-900 text-center mb-12">
-            Phoenix Weekly Rentals: Common Situations
+            Phoenix Weekly Rentals — Common Situations
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {USE_CASES.map(({ title, body }) => (
@@ -103,14 +103,14 @@ export default function WeeklyRentalsPage() {
           </h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              'Weekly rate starts at $495: all utilities included',
+              'Weekly rate starts at $495 — all utilities included',
               'No credit check, no rental history required',
-              'Fully furnished: bring only your personal items',
-              'Week-to-week lease: stay as long as you need',
+              'Fully furnished — bring only your personal items',
+              'Week-to-week lease — stay as long as you need',
               'Same-day move-in often available',
               'Serving Phoenix, Tempe, Mesa, Gilbert, and Chandler',
-              'No security deposit battles: simple and straightforward',
-              'No hidden fees. What we quote is what you pay',
+              'No security deposit battles — simple and straightforward',
+              'No hidden fees — what we quote is what you pay',
             ].map((fact) => (
               <li key={fact} className="flex items-start gap-3">
                 <CheckCircle size={20} className="flex-shrink-0 mt-0.5 text-brand-600" strokeWidth={1.5} />

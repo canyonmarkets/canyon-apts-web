@@ -6,16 +6,16 @@ const STEPS = [
   {
     step: '01',
     title: 'Browse Available Units',
-    body: 'Check our live inventory list to see what\'s available right now: unit sizes, locations, and weekly rates. Everything is updated in real time so you always see accurate availability.',
+    body: 'Check our live inventory list to see what\'s available right now — unit sizes, locations, and weekly rates. Everything is updated in real time so you always see accurate availability.',
   },
   {
     step: '02',
     title: 'Book a Free 15-Min Call',
-    body: 'Pick a time on our calendar and we\'ll walk through your situation, answer your questions, and match you to the right unit. There is no application and no paperwork. It is just a conversation.',
+    body: 'Pick a time on our calendar and we\'ll walk through your situation, answer your questions, and match you to the right unit. No application, no paperwork — just a conversation.',
   },
   {
     step: '03',
-    title: 'Move In: Often Same Day',
+    title: 'Move In — Often Same Day',
     body: 'Once you\'re ready, we handle the paperwork quickly and get your keys in your hand. Many residents are able to move in the same day they call.',
   },
 ] as const;
@@ -42,7 +42,7 @@ export default function HowItWorks() {
             How It Works
           </h2>
           <p className="mt-5 text-white text-base leading-relaxed max-w-lg mx-auto">
-            From first look to move-in day, it can be done same day.
+            From first look to move-in day — can be done same day.
           </p>
           <div className="mt-8 h-px bg-gradient-to-r from-transparent via-brand-500/50 to-transparent" />
         </Reveal>

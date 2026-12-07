@@ -42,7 +42,7 @@ export default function TravelingNursePage() {
           <p className="text-stone-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-10">
             Canyon Apartments provides fully furnished housing for travel nurses on assignment in the Phoenix metro.
             Week-to-week and month-to-month leases that flex with your contract. Utilities included.
-            Move in fast. Often same week you call.
+            Move in fast — often same week you call.
           </p>
           <HeroCTAButtons />
         </div>
@@ -55,14 +55,14 @@ export default function TravelingNursePage() {
           </h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              'Week-to-week or month-to-month: matches your assignment length',
-              'Fully furnished: unpack and you\'re home',
-              'All utilities included: no setup headaches',
-              'No credit check: great for nurses between permanent addresses',
-              'Fast move-in: often same week as your assignment starts',
+              'Week-to-week or month-to-month — matches your assignment length',
+              'Fully furnished — unpack and you\'re home',
+              'All utilities included — no setup headaches',
+              'No credit check — great for nurses between permanent addresses',
+              'Fast move-in — often same week as your assignment starts',
               'Locations near major Phoenix metro hospitals',
-              'Flexible check-out: no penalty if your contract ends early',
-              'Real apartment: not a hotel, not a shared room',
+              'Flexible check-out — no penalty if your contract ends early',
+              'Real apartment — not a hotel, not a shared room',
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
                 <CheckCircle size={20} className="flex-shrink-0 mt-0.5 text-brand-600" strokeWidth={1.5} />

@@ -9,12 +9,12 @@ import { cityName } from './shared';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Available Furnished Apartments in Phoenix: Updated Weekly | Canyon Apartments',
+  title: 'Available Furnished Apartments in Phoenix — Updated Weekly | Canyon Apartments',
   description:
-    "Browse Canyon Apartments’ live inventory of furnished weekly and monthly rentals across Phoenix, Mesa, Tempe, Gilbert, and Chandler. Updated in real time. No Google Doc, no guessing.",
+    "Browse Canyon Apartments’ live inventory of furnished weekly and monthly rentals across Phoenix, Mesa, Tempe, Gilbert, and Chandler. Updated in real time — no Google Doc, no guessing.",
   alternates: { canonical: '/available-now' },
   openGraph: {
-    title: 'Available Furnished Apartments: Canyon Apartments',
+    title: 'Available Furnished Apartments — Canyon Apartments',
     description: 'Live availability. Browse furnished rentals across the Phoenix metro, updated weekly.',
     url: `${SITE.baseUrl}/available-now`,
     siteName: SITE.name,
@@ -26,7 +26,7 @@ async function getUnits(): Promise<Unit[]> {
   const sb = supabaseAdmin();
   const { data, error } = await sb
     .from('units')
-    // Explicit columns only: staff-only fields (keypad_code, mgmt_notes, unit_number) must never reach a public page.
+    // Explicit columns only — staff-only fields (keypad_code, mgmt_notes, unit_number) must never reach a public page.
     .select('id, title, area, city, bedrooms, bathrooms, weekly_price, amenities, special, status, available_date, sort_order, unit_photos(*)')
     .in('status', ['available', 'available_on'])
     .order('sort_order', { ascending: true });
@@ -48,14 +48,14 @@ export default async function AvailableNowPage() {
   const jsonLd = units.length > 0 ? {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Canyon Apartments: Available Units',
+    name: 'Canyon Apartments — Available Units',
     numberOfItems: units.length,
     itemListElement: units.map((u, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       item: {
         '@type': 'Apartment',
-        name: `${u.bedrooms}BR Furnished Apartment: ${cityName(u.city)}`,
+        name: `${u.bedrooms}BR Furnished Apartment — ${cityName(u.city)}`,
         description: `Furnished ${u.bedrooms}BR/${u.bathrooms}BA apartment in ${cityName(u.city)}, AZ`,
         offers: {
           '@type': 'Offer',
@@ -85,11 +85,11 @@ export default async function AvailableNowPage() {
           </h1>
           <p className="text-iron-300 text-lg max-w-xl mx-auto leading-relaxed">
             Furnished apartments across Phoenix, Mesa, Tempe, Gilbert & Chandler.
-            Weekly and monthly. Move in this week.
+            Weekly and monthly — move in this week.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {[['4,000+', 'guests hosted'], ['Since 2017', ''], ['From $495', '/wk'], ['No credit check', '']].map(([b, rest]) => (
-              <span key={b} className="rounded-full bg-white/5 border border-white/15 px-4 py-1.5 text-[12px] font-semibold text-white">
+              <span key={b} className="rounded-full bg-white/5 backdrop-blur border border-white/15 px-4 py-1.5 text-[12px] font-semibold text-white">
                 <b className="text-brand-200">{b}</b>{rest ? ` ${rest}` : ''}
               </span>
             ))}
@@ -162,10 +162,10 @@ export default async function AvailableNowPage() {
             <div className="rounded-3xl px-8 py-12 text-center bg-gradient-to-br from-[#161d2b] to-iron-900 ring-1 ring-white/10">
               <p className="font-mono text-brand-400 text-xs tracking-[0.25em] uppercase mb-3">Not sure which fits?</p>
               <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white mb-4">
-                Talk to Us. It&apos;s Free
+                Talk to Us — It&apos;s Free
               </h3>
               <p className="text-iron-300 text-base max-w-md mx-auto mb-8 leading-relaxed">
-                15 minutes. We&apos;ll match you to the right unit, answer every question, and hold it for you. No paperwork yet.
+                15 minutes. We&apos;ll match you to the right unit, answer every question, and hold it for you — no paperwork yet.
               </p>
               <Link
                 href="/book?utm_source=inventory_bottom_cta"

@@ -21,7 +21,7 @@ const jsonLd = moneyPageJsonLd({
 const INCLUDED = [
   'Bed, pillows, and all bedding',
   'Sofa and living room furniture',
-  'Fully equipped kitchen: dishes, pots, pans, utensils',
+  'Fully equipped kitchen — dishes, pots, pans, utensils',
   'Towels and bathroom essentials',
   'TV in living room',
   'Electric, water, gas utilities',
@@ -46,7 +46,7 @@ export default function FurnishedApartmentsPage() {
           <p className="text-stone-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-10">
             Canyon Apartments rents fully furnished units across Phoenix, Tempe, Mesa, Gilbert, and Chandler
             on flexible week-to-week and month-to-month terms. Utilities included. No credit check.
-            Bring your bags. Everything else is already there.
+            Bring your bags — everything else is already there.
           </p>
           <HeroCTAButtons />
         </div>
@@ -63,7 +63,7 @@ export default function FurnishedApartmentsPage() {
           </h2>
           <p className="text-stone-600 text-sm leading-relaxed text-center max-w-2xl mx-auto mb-10">
             When we say &quot;fully furnished,&quot; we mean it. Every Canyon Apartments unit is move-in
-            ready from day one. No trips to IKEA, no setting up utilities, no security deposit negotiations.
+            ready from day one — no trips to IKEA, no setting up utilities, no security deposit negotiations.
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {INCLUDED.map((item) => (

@@ -8,30 +8,30 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 
 const PHOTOS = [
-  { src: '/apt-01.webp', alt: 'Furnished living room with sofa, coffee table, and flat-screen TV. Canyon Apartments Phoenix metro' },
+  { src: '/apt-01.webp', alt: 'Furnished living room with sofa, coffee table, and flat-screen TV — Canyon Apartments Phoenix metro' },
   { src: '/apt-02.webp', alt: 'Open-concept living and dining area in a fully furnished Canyon Apartments unit, Phoenix AZ' },
-  { src: '/apt-03.webp', alt: 'Bright furnished apartment living room with comfortable seating. Weekly rentals Phoenix metro' },
-  { src: '/apt-04.webp', alt: 'Fully equipped kitchen in a Canyon Apartments furnished rental. Pots, pans, and dishes included' },
-  { src: '/apt-05.webp', alt: 'Furnished bedroom with queen bed, full bedding, and dresser. Canyon Apartments short-term rental' },
+  { src: '/apt-03.webp', alt: 'Bright furnished apartment living room with comfortable seating — weekly rentals Phoenix metro' },
+  { src: '/apt-04.webp', alt: 'Fully equipped kitchen in a Canyon Apartments furnished rental — pots, pans, and dishes included' },
+  { src: '/apt-05.webp', alt: 'Furnished bedroom with queen bed, full bedding, and dresser — Canyon Apartments short-term rental' },
   { src: '/apt-06.webp', alt: 'Modern furnished apartment interior available for weekly or monthly stays, Phoenix metro AZ' },
-  { src: '/apt-07.webp', alt: 'Spacious furnished living area with sectional sofa and entertainment setup. Canyon Apartments' },
-  { src: '/apt-08.webp', alt: 'Furnished apartment dining area with table and chairs. Utilities and parking included' },
-  { src: '/apt-09.webp', alt: 'Fully stocked kitchen in a Canyon Apartments unit. Move-in ready with all cookware' },
+  { src: '/apt-07.webp', alt: 'Spacious furnished living area with sectional sofa and entertainment setup — Canyon Apartments' },
+  { src: '/apt-08.webp', alt: 'Furnished apartment dining area with table and chairs — utilities and parking included' },
+  { src: '/apt-09.webp', alt: 'Fully stocked kitchen in a Canyon Apartments unit — move-in ready with all cookware' },
   { src: '/apt-10.webp', alt: 'Furnished master bedroom in a Canyon Apartments short-term rental, Phoenix AZ' },
-  { src: '/apt-11.webp', alt: 'Bathroom in Canyon Apartments furnished rental. Towels and essentials provided' },
-  { src: '/apt-12.webp', alt: 'Canyon Apartments furnished living room. Move-in ready for weekly or monthly stays in Phoenix' },
-  { src: '/apt-13.webp', alt: 'Open furnished living area near Mesa AZ. No credit check apartment available weekly or monthly' },
-  { src: '/apt-14.webp', alt: 'Comfortable furnished bedroom with closet space. Canyon Apartments extended-stay rental' },
-  { src: '/apt-15.webp', alt: 'Canyon Apartments furnished unit. All utilities, internet, and parking included in one rate' },
+  { src: '/apt-11.webp', alt: 'Bathroom in Canyon Apartments furnished rental — towels and essentials provided' },
+  { src: '/apt-12.webp', alt: 'Canyon Apartments furnished living room — move-in ready for weekly or monthly stays in Phoenix' },
+  { src: '/apt-13.webp', alt: 'Open furnished living area near Mesa AZ — no credit check apartment available weekly or monthly' },
+  { src: '/apt-14.webp', alt: 'Comfortable furnished bedroom with closet space — Canyon Apartments extended-stay rental' },
+  { src: '/apt-15.webp', alt: 'Canyon Apartments furnished unit — all utilities, internet, and parking included in one rate' },
   { src: '/apt-16.webp', alt: 'Furnished living room with TV and couch in corporate housing unit, Phoenix metro AZ' },
-  { src: '/apt-17.webp', alt: 'Traveling nurse housing near Tempe AZ hospitals. Furnished apartment with flexible weekly terms' },
-  { src: '/apt-18.webp', alt: 'Move-in ready kitchen with full-size refrigerator and microwave. Canyon Apartments furnished rental' },
-  { src: '/apt-19.webp', alt: 'Furnished studio apartment available weekly in Phoenix AZ. Utilities included, no credit check' },
-  { src: '/apt-20.webp', alt: 'Canyon Apartments furnished unit. Week-to-week leases, no long-term commitment required' },
-  { src: '/apt-21.webp', alt: 'Furnished apartment with in-unit washer and dryer. Canyon Apartments Mesa AZ rental' },
-  { src: '/apt-22.webp', alt: 'Bright furnished apartment living space in Chandler AZ. Canyon Apartments weekly rental' },
+  { src: '/apt-17.webp', alt: 'Traveling nurse housing near Tempe AZ hospitals — furnished apartment with flexible weekly terms' },
+  { src: '/apt-18.webp', alt: 'Move-in ready kitchen with full-size refrigerator and microwave — Canyon Apartments furnished rental' },
+  { src: '/apt-19.webp', alt: 'Furnished studio apartment available weekly in Phoenix AZ — utilities included, no credit check' },
+  { src: '/apt-20.webp', alt: 'Canyon Apartments furnished unit — week-to-week leases, no long-term commitment required' },
+  { src: '/apt-21.webp', alt: 'Furnished apartment with in-unit washer and dryer — Canyon Apartments Mesa AZ rental' },
+  { src: '/apt-22.webp', alt: 'Bright furnished apartment living space in Chandler AZ — Canyon Apartments weekly rental' },
   { src: '/apt-23.webp', alt: 'Canyon Apartments furnished rental in gated community with pool access, Phoenix metro' },
-  { src: '/apt-24.webp', alt: 'Fully furnished extended-stay apartment in Gilbert AZ. Canyon Apartments flexible weekly rental' },
+  { src: '/apt-24.webp', alt: 'Fully furnished extended-stay apartment in Gilbert AZ — Canyon Apartments flexible weekly rental' },
 ];
 
 export default function PhotoCarousel() {
@@ -136,23 +136,18 @@ export default function PhotoCarousel() {
         </div>
 
         {/* Dot indicators */}
-        <div className="flex justify-center mt-3 flex-wrap">
+        <div className="flex justify-center gap-2 mt-6 flex-wrap">
           {scrollSnaps.map((_, i) => (
             <button
               key={i}
               onClick={() => scrollTo(i)}
               aria-label={`Go to photo ${i + 1}`}
-              className="group/dot flex h-11 w-7 items-center justify-center"
-            >
-              {/* The button is a 44px-tall hit area; the dot inside stays small */}
-              <span
-                className={`block h-2 rounded-full transition-all duration-300 ${
-                  i === selectedIndex
-                    ? 'bg-brand-500 w-6'
-                    : 'bg-white/30 w-2 group-hover/dot:bg-white/60'
-                }`}
-              />
-            </button>
+              className={`h-2 rounded-full transition-all duration-300 ${
+                i === selectedIndex
+                  ? 'bg-brand-500 w-6'
+                  : 'bg-white/30 w-2 hover:bg-white/60'
+              }`}
+            />
           ))}
         </div>
 

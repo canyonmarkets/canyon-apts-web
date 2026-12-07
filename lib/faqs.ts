@@ -3,11 +3,11 @@ export type FAQ = { q: string; a: string };
 const BASE_FAQS: FAQ[] = [
   {
     q: 'Do you really not run a credit check?',
-    a: 'Correct. We do not run credit checks of any kind. No hard pull, no soft pull. Past evictions, bankruptcies, or low credit scores will not disqualify you. We look at your ability to pay the weekly or monthly rate going forward.',
+    a: 'Correct — we do not run credit checks of any kind. No hard pull, no soft pull. Past evictions, bankruptcies, or low credit scores will not disqualify you. We look at your ability to pay the weekly or monthly rate going forward.',
   },
   {
     q: 'How much does it cost and what is included?',
-    a: 'Rates start at $495 per week. The rate includes the furnished apartment, all utilities (water, electric, gas), and parking. No hidden fees. What we quote is what you pay.',
+    a: 'Rates start at $495 per week. The rate includes the furnished apartment, all utilities (water, electric, gas), and parking. No hidden fees — what we quote is what you pay.',
   },
   {
     q: 'How quickly can I move in?',
@@ -30,11 +30,11 @@ const TYPE_FAQ: Record<string, FAQ> = {
   },
   'weekly-rentals': {
     q: 'Is there a minimum number of weeks I have to stay?',
-    a: 'No minimum or maximum. You can stay one week or stay for months. The lease simply renews week-to-week as long as you need it. Give us notice when you are ready to leave and we will handle the rest.',
+    a: 'No minimum or maximum. You can stay one week or stay for months — the lease simply renews week-to-week as long as you need it. Give us notice when you are ready to leave and we will handle the rest.',
   },
   'traveling-nurse-housing': {
     q: 'Can you match me to housing near my assignment hospital?',
-    a: 'Yes. Tell us your hospital assignment on the call and we will match you to the closest available unit. We have placed nurses near Banner, Dignity Health, HonorHealth, Mayo Clinic, and other Phoenix-area medical centers.',
+    a: 'Yes — tell us your hospital assignment on the call and we will match you to the closest available unit. We have placed nurses near Banner, Dignity Health, HonorHealth, Mayo Clinic, and other Phoenix-area medical centers.',
   },
   'corporate-housing': {
     q: 'Do you work with corporate accounts or direct billing?',
@@ -46,7 +46,7 @@ export function getSpokesFaqs(typeSlug: string, cityName: string): FAQ[] {
   const typeFaq = TYPE_FAQ[typeSlug];
   const cityFaq: FAQ = {
     q: `Do you have units available in ${cityName} right now?`,
-    a: `Availability changes frequently. The best way to check is to book a quick 15-minute call. We will tell you exactly what is open in ${cityName} and can often get you moved in within a few days.`,
+    a: `Availability changes frequently. The best way to check is to book a quick 15-minute call — we will tell you exactly what is open in ${cityName} and can often get you moved in within a few days.`,
   };
   return [...BASE_FAQS, ...(typeFaq ? [typeFaq] : []), cityFaq];
 }

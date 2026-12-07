@@ -21,7 +21,7 @@ const jsonLd = moneyPageJsonLd({
 const QUALIFIES = [
   'Bad credit or no credit history',
   'Past evictions on your record',
-  'Bankruptcy: discharged or current',
+  'Bankruptcy — discharged or current',
   'Non-traditional income (1099, cash, gig work)',
   'Recently divorced or separated',
   'Relocating from out of state',
@@ -46,7 +46,7 @@ export default function NoCreditCheckPage() {
           <p className="text-stone-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-10">
             Canyon Apartments rents fully furnished weekly and monthly apartments across the Phoenix metro
             with absolutely no credit check. No hard pull, no soft pull, no rental history required.
-            Rates start at $495 per week. Utilities included.
+            Rates start at $495 per week — utilities included.
           </p>
           <HeroCTAButtons />
         </div>
@@ -87,9 +87,9 @@ export default function NoCreditCheckPage() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
             {[
-              { title: 'Fully Furnished', body: 'Bed, bedding, sofa, kitchen table, fully equipped kitchen, towels, and TV. Bring your bags. Nothing else required.' },
+              { title: 'Fully Furnished', body: 'Bed, bedding, sofa, kitchen table, fully equipped kitchen, towels, and TV. Bring your bags — nothing else required.' },
               { title: 'All Utilities Included', body: 'Electric, water, gas, and parking are all included in your weekly rate. No surprise bills at the end of the month.' },
-              { title: 'Week-to-Week Flexibility', body: 'No annual lease. No minimum stay. Stay as long as you need. Some residents stay a week, others stay over a year.' },
+              { title: 'Week-to-Week Flexibility', body: 'No annual lease. No minimum stay. Stay as long as you need — some residents stay a week, others stay over a year.' },
             ].map(({ title, body }) => (
               <div key={title} className="flex flex-col gap-3 p-6 rounded-xl border border-stone-200 bg-stone-50">
                 <h3 className="font-display font-bold text-lg uppercase tracking-wide text-stone-900">{title}</h3>

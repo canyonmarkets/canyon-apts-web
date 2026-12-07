@@ -82,18 +82,18 @@ export default function UnitCard({ unit, availableDate }: { unit: Unit; availabl
       {/* Status pill */}
       <div className="px-4 pt-3 flex items-center gap-2 flex-wrap">
         {availableDate ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold px-2.5 py-1">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-semibold px-2.5 py-1">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" />
             Available {availableDate}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-green-500/15 border border-green-400/30 text-green-300 text-xs font-semibold px-2.5 py-1">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-green-500/15 border border-green-400/30 text-green-300 text-[11px] font-semibold px-2.5 py-1">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block animate-pulse" />
             Available Now
           </span>
         )}
         {unit.special && (
-          <span className="inline-flex items-center rounded-full bg-brand-500/20 border border-brand-400/40 text-brand-200 text-xs font-semibold px-2.5 py-1">
+          <span className="inline-flex items-center rounded-full bg-brand-500/20 border border-brand-400/40 text-brand-200 text-[11px] font-semibold px-2.5 py-1">
             ★ {unit.special}
           </span>
         )}
@@ -123,7 +123,7 @@ export default function UnitCard({ unit, availableDate }: { unit: Unit; availabl
             {unit.amenities.map(a => {
               const Icon = AMENITY_ICONS[a];
               return (
-                <span key={a} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 text-white/70 text-xs font-medium px-2.5 py-1">
+                <span key={a} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 text-white/70 text-[11px] font-medium px-2.5 py-1">
                   {Icon && <Icon size={11} />} {a}
                 </span>
               );

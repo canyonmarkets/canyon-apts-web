@@ -99,7 +99,7 @@ export default async function SpokePage({ params }: { params: Promise<Params> })
           <p className="text-stone-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-6">{intro}</p>
           {c.comingSoon && (
             <p className="inline-block rounded-full bg-brand-600/20 border border-brand-500/40 text-brand-300 text-sm px-4 py-1.5 mb-6">
-              Units in {c.name} are coming soon. Ask about upcoming availability.
+              Units in {c.name} are coming soon — ask about upcoming availability.
             </p>
           )}
           <div className="mt-2">
@@ -113,7 +113,7 @@ export default async function SpokePage({ params }: { params: Promise<Params> })
         <div className="max-w-4xl mx-auto">
           <Reveal>
             <h2 className="font-display font-bold text-2xl sm:text-4xl uppercase tracking-wide text-stone-900 text-center mb-12">
-              {type.name} in {c.name}: What You Get
+              {type.name} in {c.name} — What You Get
             </h2>
           </Reveal>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -165,7 +165,7 @@ export default async function SpokePage({ params }: { params: Promise<Params> })
                 Hospitals Near {c.name}
               </h2>
               <p className="text-stone-600 text-sm text-center max-w-2xl mx-auto mb-10 leading-relaxed">
-                We place travel nurses in furnished units near {c.name}-area medical centers. Call and we&apos;ll match you to the unit closest to your assignment. (Proximity only, no hospital affiliation.)
+                We place travel nurses in furnished units near {c.name}-area medical centers. Call and we&apos;ll match you to the unit closest to your assignment. (Proximity only — no hospital affiliation.)
               </p>
             </Reveal>
             <div className="flex flex-wrap gap-3 justify-center">

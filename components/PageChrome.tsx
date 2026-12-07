@@ -5,63 +5,54 @@ import { ArrowUp } from 'lucide-react';
 import BookCallButton from '@/components/BookCallButton';
 
 /**
- * Site-wide chrome above the page content:
- *  - a thin scroll-progress line along the top edge (transform only)
- *  - a back-to-top glass button after scrolling (desktop)
- *  - a sticky "Book a free call" bar on phones (solid dark glass, no blur)
+ * Site-wide chrome layered above the page content:
+ *  - a thin scroll-progress bar pinned to the very top
+ *  - a back-to-top button that fades in after scrolling
+ *  - a sticky "Book a Call" bar on mobile (drives the existing booking modal)
  */
 export default function PageChrome() {
   const [progress, setProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const top = window.scrollY;
+    const onScroll = () => {
+      const scrollTop = window.scrollY;
       const height = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(height > 0 ? Math.min(1, top / height) : 0);
-      setScrolled(top > 600);
+      setProgress(height > 0 ? (scrollTop / height) * 100 : 0);
+      setScrolled(scrollTop > 600);
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px]" aria-hidden="true">
+      {/* Scroll progress bar */}
+      <div className="fixed top-0 left-0 right-0 z-[60] h-1 bg-transparent pointer-events-none">
         <div
-          className="h-full origin-left bg-gradient-to-r from-[#C94B0C] via-[#E85D20] to-[#F6804A]"
-          style={{ transform: `scaleX(${progress})` }}
+          className="h-full bg-brand-500 transition-[width] duration-150 ease-out"
+          style={{ width: `${progress}%` }}
         />
       </div>
 
+      {/* Back-to-top */}
       <button
-        type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         aria-label="Back to top"
-        className={`glass-strong hidden sm:flex fixed bottom-6 right-6 z-50 h-12 w-12 items-center justify-center rounded-full text-[#FAF6F0] hover:border-[rgba(240,130,76,0.55)] transition-[opacity,transform,border-color] duration-300 ${
+        className={`hidden sm:flex fixed bottom-6 right-6 z-50 h-12 w-12 items-center justify-center rounded-full bg-iron-900/90 text-white border border-white/15 shadow-lg backdrop-blur hover:bg-brand-600 hover:border-brand-500 transition-all duration-300 ${
           scrolled ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
       >
         <ArrowUp size={20} strokeWidth={2} />
       </button>
 
-      {/* Shows once the hero (which has its own ember button) is scrolled away: one lens per screen */}
-      <div
-        inert={!scrolled}
-        className={`glass-strong sm:hidden fixed inset-x-0 bottom-0 z-50 rounded-none border-x-0 border-b-0 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-[transform,opacity] duration-300 ${
-          scrolled ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
-        }`}
-      >
-        <BookCallButton label="Book a Free 15-Min Call" className="btn-lens w-full" />
+      {/* Sticky mobile CTA bar */}
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-stone-200 bg-white/95 backdrop-blur px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+        <BookCallButton
+          label="Book a Free Call"
+          className="block w-full rounded-lg bg-brand-600 px-6 py-3 text-center text-sm font-semibold text-white uppercase tracking-wide active:scale-[0.98] transition-transform duration-150"
+        />
       </div>
     </>
   );

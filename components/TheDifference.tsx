@@ -6,7 +6,7 @@ const CARDS = [
   {
     icon: ShieldCheck,
     title: 'No Credit Check',
-    body: 'We never run your credit. Evictions, bad credit, no rental history: none of it disqualifies you here. Everyone deserves a comfortable place to land.',
+    body: 'We never run your credit. Evictions, bad credit, no rental history — none of it disqualifies you here. Everyone deserves a comfortable place to land.',
   },
   {
     icon: Sofa,
@@ -21,7 +21,7 @@ const CARDS = [
   {
     icon: CalendarCheck,
     title: 'Move In This Week',
-    body: 'No lengthy applications or waiting periods. Book a quick call, choose your unit, and move in, often within days.',
+    body: 'No lengthy applications or waiting periods. Book a quick call, choose your unit, and move in — often within days.',
   },
 ] as const;
 
@@ -38,8 +38,8 @@ export default function TheDifference() {
             A Different Kind of Rental
           </h2>
           <p className="mt-5 text-stone-900 text-base leading-relaxed max-w-xl mx-auto">
-            We cut out everything that makes renting hard (credit checks, long leases,
-            furniture shopping) and kept everything that matters.
+            We cut out everything that makes renting hard — credit checks, long leases,
+            furniture shopping — and kept everything that matters.
           </p>
         </Reveal>
 

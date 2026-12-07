@@ -135,7 +135,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             Ready to Find a Unit?
           </h2>
           <p className="text-brand-100 text-sm leading-relaxed">
-            Book a free 15-minute call. We&apos;ll walk through availability across Phoenix, Tempe, Mesa, Gilbert, and Chandler. We can usually have you in within the same week.
+            Book a free 15-minute call. We&apos;ll walk through availability across Phoenix, Tempe, Mesa, Gilbert, and Chandler — and can usually have you in within the same week.
           </p>
           <div className="flex justify-center">
             <BookCallButton

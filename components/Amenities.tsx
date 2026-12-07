@@ -26,7 +26,7 @@ const AMENITIES = [
   {
     icon: Car,
     title: 'Free Parking',
-    body: 'Dedicated parking is included with every unit, covered or surface depending on the property. No permits, no fees.',
+    body: 'Dedicated parking is included with every unit — covered or surface depending on the property. No permits, no fees.',
   },
   {
     icon: Waves,
@@ -36,12 +36,12 @@ const AMENITIES = [
   {
     icon: Sofa,
     title: 'Move-In Ready',
-    body: 'Furniture, beds, bedding, towels, and TVs are all set up before you arrive. Bring your suitcase. Everything else is handled.',
+    body: 'Furniture, beds, bedding, towels, and TVs are all set up before you arrive. Bring your suitcase — everything else is handled.',
   },
   {
     icon: MapPin,
     title: 'Easy Freeway Access',
-    body: 'Every location is within minutes of major Phoenix metro freeways. Getting to work, the airport, or anywhere in the valley is a breeze.',
+    body: 'Every location is within minutes of major Phoenix metro freeways — getting to work, the airport, or anywhere in the valley is a breeze.',
   },
 ] as const;
 
@@ -58,7 +58,7 @@ export default function Amenities() {
             What Comes With Every Unit
           </h2>
           <p className="mt-5 text-stone-900 text-base leading-relaxed max-w-xl mx-auto">
-            Every Canyon Apts unit is set up so you can walk in and start living immediately:
+            Every Canyon Apts unit is set up so you can walk in and start living immediately —
             no setup, no shopping, no surprises.
           </p>
         </Reveal>

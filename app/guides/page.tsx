@@ -7,7 +7,7 @@ import { GUIDES } from '@/lib/guides';
 export const metadata: Metadata = {
   title: 'Phoenix Furnished Housing Guides',
   description:
-    'Practical guides on furnished apartments, travel nurse housing, no-credit-check rentals, and short-term stays in Phoenix, AZ, from Canyon Apartments.',
+    'Practical guides on furnished apartments, travel nurse housing, no-credit-check rentals, and short-term stays in Phoenix, AZ — from Canyon Apartments.',
   alternates: { canonical: '/guides' },
 };
 
@@ -29,7 +29,7 @@ export default function GuidesPage() {
             Phoenix Housing Guides
           </h1>
           <p className="text-stone-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-            Practical answers to the questions we hear most, for travel nurses, people with credit challenges, corporate relocations, and anyone navigating a short-term Phoenix stay.
+            Practical answers to the questions we hear most — for travel nurses, people with credit challenges, corporate relocations, and anyone navigating a short-term Phoenix stay.
           </p>
         </Reveal>
       </section>

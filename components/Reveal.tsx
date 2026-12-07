@@ -1,25 +1,56 @@
-import type { CSSProperties, ElementType, ReactNode } from 'react';
+'use client';
+
+import { useEffect, useRef, useState, type ElementType, type ReactNode } from 'react';
 
 type RevealProps = {
   children: ReactNode;
   /** Delay in ms before the element animates in (use for staggering grids). */
   delay?: number;
-  /** rise (default), fade, scale or wipe. See [data-reveal] in globals.css. */
-  variant?: 'rise' | 'fade' | 'scale' | 'wipe';
-  /** Render as a different element. Defaults to a div. */
+  /** Render as a different element/component. Defaults to a div. */
   as?: ElementType;
   className?: string;
 };
 
 /**
- * Reveal v2: just a data attribute. SiteFx's one IntersectionObserver sets
- * data-in when it scrolls into view; the hidden state only applies under .js,
- * so the content is always there without JavaScript. Server-safe.
+ * Wraps content and fades/rises it into view the first time it enters the
+ * viewport. Zero dependencies — just IntersectionObserver. Honors
+ * prefers-reduced-motion via the .reveal CSS (animation is disabled there).
  */
-export default function Reveal({ children, delay = 0, variant = 'rise', as: Tag = 'div', className }: RevealProps) {
-  const style = delay ? ({ '--rv-delay': `${delay}ms` } as CSSProperties) : undefined;
+export default function Reveal({
+  children,
+  delay = 0,
+  as: Tag = 'div',
+  className = '',
+}: RevealProps) {
+  const ref = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <Tag data-reveal={variant === 'rise' ? '' : variant} className={className} style={style}>
+    <Tag
+      ref={ref}
+      className={`reveal ${visible ? 'is-visible' : ''} ${className}`.trim()}
+      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+    >
       {children}
     </Tag>
   );

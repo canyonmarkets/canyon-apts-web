@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Search, Play, Clock, BookOpen, X } from 'lucide-react';
+import { ArrowLeft, Search, Play, Clock, BookOpen, X, Sparkles, Loader2 } from 'lucide-react';
 import PillSwitch from '@/app/staff/_components/PillSwitch';
 import { CATEGORIES, DEMOS, categoryOf, type CategoryKey, type Demo } from '@/lib/howto/catalog';
 import { SCRIPTS } from '@/lib/howto/scripts';
@@ -16,6 +16,29 @@ export default function HowToPage() {
   const [cat, setCat] = useState<'all' | CategoryKey>('all');
   const [q, setQ] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
+
+  // Ask a question: a written answer from the guide (see /api/staff/howto/ask)
+  const [asking, setAsking] = useState(false);
+  const [askErr, setAskErr] = useState('');
+  const [reply, setReply] = useState<{ q: string; answer: string; steps: string[]; demos: string[] } | null>(null);
+
+  const ask = async () => {
+    const question = q.trim();
+    if (question.length < 3 || asking) return;
+    setAsking(true); setAskErr(''); setReply(null);
+    try {
+      const res = await fetch('/api/staff/howto/ask', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) setAskErr(d.error || 'Could not get an answer just now. Try again.');
+      else setReply({ q: question, answer: d.answer ?? '', steps: d.steps ?? [], demos: d.demos ?? [] });
+    } catch {
+      setAskErr('Could not get an answer just now. Check your connection and try again.');
+    }
+    setAsking(false);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -63,13 +86,62 @@ export default function HowToPage() {
         </section>
 
         {/* Search */}
-        <section className="relative">
-          <Search size={19} className="absolute left-[18px] top-1/2 -translate-y-1/2 text-iron-400 pointer-events-none" />
-          <input ref={searchRef} value={q} onChange={e => setQ(e.target.value)}
-            placeholder="What do you need to do?  Try “rent”, “deposit”, “email”…"
-            className="ht-search" aria-label="Search tasks" />
-          {q && (
-            <button onClick={() => setQ('')} aria-label="Clear search" className="cg-icon-btn absolute right-2.5 top-1/2 -translate-y-1/2"><X size={14} /></button>
+        <section className="space-y-3">
+          <form className="relative" onSubmit={e => { e.preventDefault(); ask(); }}>
+            <Search size={19} className="absolute left-[18px] top-1/2 -translate-y-1/2 text-iron-400 pointer-events-none" />
+            <input ref={searchRef} value={q} onChange={e => setQ(e.target.value)}
+              placeholder="Search, or ask: “How do I open my calendar back up?”"
+              className="ht-search" style={{ paddingRight: 50 }} aria-label="Search tasks or ask a question" maxLength={500} enterKeyHint="go" />
+            {q && (
+              <button type="button" onClick={() => { setQ(''); setReply(null); setAskErr(''); }} aria-label="Clear search" className="cg-icon-btn absolute right-2.5 top-1/2 -translate-y-1/2"><X size={14} /></button>
+            )}
+          </form>
+
+          {searching && !asking && reply?.q !== q.trim() && (
+            <button type="button" onClick={ask} disabled={q.trim().length < 3} className="ht-btn ht-btn-primary disabled:opacity-40">
+              <Sparkles size={15} /> Ask this question
+            </button>
+          )}
+
+          {asking && (
+            <div className="ht-card px-5 py-4 flex items-center gap-3 text-iron-800 text-[15px]">
+              <Loader2 size={17} className="animate-spin text-[#F7A874]" /> Looking that up…
+            </div>
+          )}
+
+          {askErr && !asking && (
+            <div className="ht-card px-5 py-4 text-[15px] text-white" role="alert">{askErr}</div>
+          )}
+
+          {reply && !asking && (
+            <div className="ht-card p-5 md:p-6 space-y-4" style={{ borderLeft: '4px solid #F7A874' }} aria-live="polite">
+              <div>
+                <span className="ht-label text-[#F7A874]">Answer</span>
+                <p className="mt-1 text-iron-500 text-[13px]">{reply.q}</p>
+              </div>
+              {reply.answer && <p className="text-white text-[16px] leading-relaxed">{reply.answer}</p>}
+              {reply.steps.length > 0 && (
+                <ol className="space-y-2.5">
+                  {reply.steps.map((s, i) => (
+                    <li key={i} className="flex gap-3 text-iron-800 text-[15px] leading-snug">
+                      <span className="shrink-0 w-6 h-6 rounded-full grid place-items-center text-xs font-semibold text-white" style={{ background: 'linear-gradient(180deg,#F6804A,#C94B0C)' }}>{i + 1}</span>
+                      <span className="pt-0.5">{s}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {reply.demos.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {reply.demos.map(slug => {
+                    const d = DEMOS.find(x => x.slug === slug);
+                    if (!d) return null;
+                    return ready(d)
+                      ? <Link key={slug} href={`/staff/howto/${slug}`} className="cg-link-pill inline-flex items-center gap-1.5"><Play size={12} fill="currentColor" /> {d.title}</Link>
+                      : <Link key={slug} href={d.realPath} className="cg-link-pill inline-flex items-center gap-1.5">{d.title}</Link>;
+                  })}
+                </div>
+              )}
+            </div>
           )}
         </section>
 
@@ -113,10 +185,10 @@ export default function HowToPage() {
         </section>
 
         {/* Tasks */}
-        {filtered.length === 0 && (
+        {filtered.length === 0 && !reply && !asking && (
           <div className="ht-card px-6 py-10 text-center">
-            <p className="text-white font-semibold">Nothing matches “{q}”.</p>
-            <p className="text-iron-500 text-sm mt-1">Try one word, like “rent”, “deposit” or “photos”.</p>
+            <p className="text-white font-semibold">No task has those exact words.</p>
+            <p className="text-iron-500 text-sm mt-1">Tap <b className="text-white">Ask this question</b> for a written answer, or try one word, like “rent”, “deposit” or “photos”.</p>
           </div>
         )}
 
